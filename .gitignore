@@ -1,0 +1,8 @@
+# Zugangsdaten und Geräteschlüssel gehören NIE in dieses Repository
+config/
+config.ini
+devices*.json
+*.zip
+venv/
+__pycache__/
+.DS_Store

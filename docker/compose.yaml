@@ -1,0 +1,16 @@
+services:
+  hcpy:
+    build: .
+    image: hcpy-lokal
+    container_name: hcpy
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Vienna
+    volumes:
+      - ./config:/app/config:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
