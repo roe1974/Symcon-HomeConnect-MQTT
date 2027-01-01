@@ -1,5 +1,27 @@
 {
     "translations": {
+        "de": {
+            "MQTT-Präfix von hcpy": "MQTT-Präfix von hcpy",
+            "Gefundene Geräte": "Gefundene Geräte",
+            "Gerätename in hcpy": "Gerätename in hcpy",
+            "Name": "Name",
+            "Geräteart": "Geräteart",
+            "Fehlt ein Gerät? hcpy schickt nur Änderungen. Gerät einschalten oder den hcpy-Container neu starten, dann dieses Fenster neu öffnen.": "Fehlt ein Gerät? hcpy schickt nur Änderungen. Gerät einschalten oder den hcpy-Container neu starten, dann dieses Fenster neu öffnen.",
+            "Liste leeren": "Liste leeren",
+            "Die Liste der gefundenen Geräte wird geleert. Instanzen bleiben erhalten. Fortfahren?": "Die Liste der gefundenen Geräte wird geleert. Instanzen bleiben erhalten. Fortfahren?",
+            "noch unbekannt": "noch unbekannt",
+            "hat sich noch nicht gemeldet": "hat sich noch nicht gemeldet",
+            "Waschtrockner": "Waschtrockner",
+            "Waschmaschine": "Waschmaschine",
+            "Trockner": "Trockner",
+            "Geschirrspüler": "Geschirrspüler",
+            "Backofen": "Backofen",
+            "Kochfeld": "Kochfeld",
+            "Dunstabzug": "Dunstabzug",
+            "Kühlgerät": "Kühlgerät",
+            "Kaffeevollautomat": "Kaffeevollautomat",
+            "Saugroboter": "Saugroboter"
+        },
         "en": {
             "MQTT-Präfix von hcpy": "MQTT prefix of hcpy",
             "Gefundene Geräte": "Devices found",
