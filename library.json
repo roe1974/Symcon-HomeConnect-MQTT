@@ -1,7 +1,7 @@
 {
     "id": "{903ECFC1-585D-41FE-B854-455C9BE664D2}",
     "author": "roe1974",
-    "name": "HomeConnect MQTT",
+    "name": "Home Connect MQTT",
     "url": "https://github.com/roe1974/Symcon-HomeConnect-MQTT",
     "compatibility": {
         "version": "8.0"
