@@ -158,6 +158,14 @@ docker compose up -d
 
 Das Image wird lokal gebaut, Container-Verwaltungen zeigen dafür keine Updates an.
 
+Nach jedem Bau bleibt das Basis-Image `python:3.13-slim` in der Image-Liste stehen. Es wird nur zum Bauen gebraucht und kann weg:
+
+```bash
+docker rmi python:3.13-slim
+```
+
+Der laufende Container ist davon nicht betroffen, sein Image enthält alles Nötige selbst.
+
 Das Image-Tag nennt die hcpy-Fassung (`hcpy-bridge:55fd8ca`), so ist immer sichtbar, was läuft.
 
 Eine neuere hcpy-Fassung nur bewusst einstellen, die MQTT-Themen können sich ändern: `HCPY_COMMIT` im `Dockerfile` ändern und das Image-Tag in `compose.yaml` (`hcpy-bridge:<Stand>`) anpassen, dann `docker compose up -d --build`.

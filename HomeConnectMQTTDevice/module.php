@@ -58,9 +58,11 @@ class HomeConnectMQTTDevice extends IPSModule
         $this->RegisterPropertyString('Device', '');
         $this->RegisterPropertyInteger('EventHold', 60);
         $this->RegisterPropertyString('Values', '[]');
+        $this->RegisterPropertyString('Programs', '[]');             // eigene Programmnamen: [{Key, Name}]
 
         $this->RegisterAttributeString('Known', '{}');       // alle je empfangenen Werte: Thema => Typ (b, i, f, s)
         $this->RegisterAttributeString('State', '{}');       // letzter Stand aller Werte (übersteht einen Symcon-Neustart)
+        $this->RegisterAttributeString('SeenPrograms', '[]'); // Rohnamen aller Programme, die das Gerät je gemeldet hat
         $this->RegisterAttributeString('Latch', '{}');       // gemerktes „Fertig“, letztes Programm, Ende
 
         $this->RegisterTimer('Settle', 0, 'HCMQTT_Settle($_IPS[\'TARGET\']);');
@@ -170,6 +172,14 @@ class HomeConnectMQTTDevice extends IPSModule
             unset($s['#alt'][$thema]);
             $this->StandSichern($s, !preg_match(self::OFT, $thema));
 
+            if (($thema === self::K_AKTIV || $thema === self::K_GEWAEHLT) && !in_array($wert, ['', 'None', '0'], true)) {
+                $gesehen = $this->GeseheneProgramme();
+                if (!in_array($wert, $gesehen, true) && count($gesehen) < 200) {
+                    $gesehen[] = $wert;
+                    sort($gesehen);
+                    $this->WriteAttributeString('SeenPrograms', json_encode($gesehen));
+                }
+            }
             if ($thema !== 'LWT' && $thema !== '#bridge') {
                 $this->Merken($thema, $wert);
                 $this->RohSchreiben($thema, $wert);
@@ -664,6 +674,18 @@ class HomeConnectMQTTDevice extends IPSModule
             ];
         }
 
+        // Programmnamen: mitgelieferte, am Gerät gesehene und selbst eingetragene
+        $eigen = $this->EigeneProgramme();
+        $vorgaben = $this->Vorgaben();
+        $roh = array_unique(array_merge(array_keys($vorgaben), $this->GeseheneProgramme(), array_keys($eigen)));
+        sort($roh, SORT_NATURAL | SORT_FLAG_CASE);
+        $programme = [];
+        foreach ($roh as $r) {
+            $r = (string) $r;
+            $name = ($eigen[$r] ?? '') !== '' ? $eigen[$r] : ($vorgaben[$r] ?? $r);
+            $programme[] = ['Key' => $r, 'Name' => $name];
+        }
+
         $verbunden = ($s['#bridge'] ?? 'online') === 'online' && ($s['LWT'] ?? '') === 'online';
         $info = $this->Geraet() === ''
             ? 'Bitte den Gerätenamen eintragen oder die Instanz über den Konfigurator anlegen.'
@@ -694,6 +716,23 @@ class HomeConnectMQTTDevice extends IPSModule
                     ],
                     'values'                      => $zeilen,
                 ],
+                ['type' => 'ExpansionPanel', 'caption' => 'Programmnamen', 'items' => [
+                    ['type' => 'Label', 'caption' => 'So heißen die Programme in der Variable „Programm“. Die Namen hängen von Marke und Modell ab: Trage hier ein, was auf deinem Gerät steht. Neue Programme erscheinen in der Liste, sobald sie am Gerät einmal gewählt wurden.'],
+                    [
+                        'type'                        => 'List',
+                        'name'                        => 'Programs',
+                        'caption'                     => 'Programmnamen',
+                        'rowCount'                    => 12,
+                        'add'                         => false,
+                        'delete'                      => false,
+                        'loadValuesFromConfiguration' => false,
+                        'columns'                     => [
+                            ['caption' => 'Meldung des Geräts', 'name' => 'Key', 'width' => '300px', 'add' => '', 'save' => true],
+                            ['caption' => 'Name', 'name' => 'Name', 'width' => 'auto', 'add' => '', 'edit' => ['type' => 'ValidationTextBox']],
+                        ],
+                        'values'                      => $programme,
+                    ],
+                ]],
             ],
             'actions' => [
                 ['type' => 'Label', 'caption' => $info],
@@ -843,21 +882,49 @@ class HomeConnectMQTTDevice extends IPSModule
         return $n !== null ? $n : $wert;
     }
 
-    // Programmnamen stehen je Geräteart, weil derselbe Rohname je nach Gerät anders heißt
-    // (NightWash: am Geschirrspüler „Flüster 50°“, an der Waschmaschine „Nacht Waschen Mix“).
+    // Programmname: zuerst die eigene Tabelle aus dem Formular, dann die mitgelieferte Liste, sonst der Rohname.
     private function Programmname(string $wert): string
     {
         if ($wert === '') {
             return '';
         }
+        $eigen = $this->EigeneProgramme()[$wert] ?? '';
+        if ($eigen !== '' && $eigen !== $wert) {
+            return $eigen;
+        }
+        return $this->Vorgaben()[$wert] ?? $wert;
+    }
+
+    // Mitgelieferte Programmnamen für die erkannte Geräteart. Sie stehen je Geräteart, weil derselbe Rohname je nach
+    // Gerät anders heißt (NightWash: am Geschirrspüler „Flüster 50°“, an der Waschmaschine „Nacht Waschen Mix“).
+    private function Vorgaben(): array
+    {
         $art = $this->Geraeteart();
         $programme = $this->Namen()['programs'] ?? [];
-        foreach ($art === 'Waschtrockner' ? ['Waschtrockner', 'Waschmaschine', 'Trockner'] : [$art] as $a) {
-            if (isset($programme[$a][$wert])) {
-                return $programme[$a][$wert];
+        $v = [];
+        foreach ($art === 'Waschtrockner' ? ['Trockner', 'Waschmaschine', 'Waschtrockner'] : [$art] as $a) {
+            $v = array_merge($v, $programme[$a] ?? []);
+        }
+        return $v;
+    }
+
+    // Eigene Namen aus dem Formular: Rohname => Name
+    private function EigeneProgramme(): array
+    {
+        $e = [];
+        $liste = json_decode($this->ReadPropertyString('Programs'), true);
+        foreach (is_array($liste) ? $liste : [] as $z) {
+            if (is_array($z) && isset($z['Key'])) {
+                $e[(string) $z['Key']] = trim((string) ($z['Name'] ?? ''));
             }
         }
-        return $wert;
+        return $e;
+    }
+
+    private function GeseheneProgramme(): array
+    {
+        $g = json_decode($this->ReadAttributeString('SeenPrograms'), true);
+        return is_array($g) ? $g : [];
     }
 
     // Die Geräteart ergibt sich aus den Namen der Werte, nicht aus dem Gerätenamen

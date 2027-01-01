@@ -152,6 +152,30 @@ sende($d, 'homeconnect/dishwasher/state/bsh_common_root_selectedprogram', 'Unbek
 HCMQTT_Settle($idD);
 pruefe('unbekanntes Programm bleibt roh', $d->Wert('Program'), 'Unbekannt99');
 
+// ---------------------------------------------------------------- Eigene Programmnamen
+$form = json_decode(IPS_GetConfigurationForm($idD), true);
+pruefe('Formular: Tabelle Programmnamen im Panel', [$form['elements'][3]['type'] ?? null, $form['elements'][3]['items'][1]['name'] ?? null], ['ExpansionPanel', 'Programs']);
+$tabelle = array_column($form['elements'][3]['items'][1]['values'], 'Name', 'Key');
+pruefe('Tabelle: mitgelieferter Name vorbelegt', $tabelle['Kurz60'] ?? null, 'Kurz 60°');
+pruefe('Tabelle: gesehenes unbekanntes Programm mit Rohnamen', $tabelle['Unbekannt99'] ?? null, 'Unbekannt99');
+$tabelle['Kurz60'] = 'Speed 60°';
+$tabelle['Unbekannt99'] = 'Mein Programm';
+$zeilenP = [];
+foreach ($tabelle as $k => $nm) {
+    $zeilenP[] = ['Key' => $k, 'Name' => $nm];
+}
+IPS_SetProperty($idD, 'Programs', json_encode($zeilenP));
+IPS_ApplyChanges($idD);
+pruefe('eigener Name für unbekanntes Programm', $d->Wert('Program'), 'Mein Programm');
+sende($d, 'homeconnect/dishwasher/state/bsh_common_root_selectedprogram', 'Kurz60');
+HCMQTT_Settle($idD);
+pruefe('eigener Name ersetzt den mitgelieferten', $d->Wert('Program'), 'Speed 60°');
+sende($d, 'homeconnect/dishwasher/state/bsh_common_root_selectedprogram', 'Eco50');
+HCMQTT_Settle($idD);
+pruefe('nicht geänderte Namen bleiben', $d->Wert('Program'), 'Eco 50°');
+$tabelle = array_column(json_decode(IPS_GetConfigurationForm($idD), true)['elements'][3]['items'][1]['values'], 'Name', 'Key');
+pruefe('Tabelle zeigt die eigenen Namen wieder an', [$tabelle['Kurz60'], $tabelle['Unbekannt99']], ['Speed 60°', 'Mein Programm']);
+
 // ---------------------------------------------------------------- Auswahl im Formular
 $form = json_decode(IPS_GetConfigurationForm($idW), true);
 pruefe('Formular ist gültiges JSON mit Liste', $form['elements'][2]['type'] ?? null, 'List');

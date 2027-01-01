@@ -132,7 +132,10 @@
             "Reinigen": "Reinigen",
             "Klarspülen": "Klarspülen",
             "in Sekunden; vor dem Start die geplante Dauer": "in Sekunden; vor dem Start die geplante Dauer",
-            "voraussichtliches Ende als Uhrzeit, leer wenn es keines gibt": "voraussichtliches Ende als Uhrzeit, leer wenn es keines gibt"
+            "voraussichtliches Ende als Uhrzeit, leer wenn es keines gibt": "voraussichtliches Ende als Uhrzeit, leer wenn es keines gibt",
+            "Programmnamen": "Programmnamen",
+            "Meldung des Geräts": "Meldung des Geräts",
+            "So heißen die Programme in der Variable „Programm“. Die Namen hängen von Marke und Modell ab: Trage hier ein, was auf deinem Gerät steht. Neue Programme erscheinen in der Liste, sobald sie am Gerät einmal gewählt wurden.": "So heißen die Programme in der Variable „Programm“. Die Namen hängen von Marke und Modell ab: Trage hier ein, was auf deinem Gerät steht. Neue Programme erscheinen in der Liste, sobald sie am Gerät einmal gewählt wurden."
         },
         "en": {
             "Aktuell / Bedeutung": "Current / meaning",
@@ -266,7 +269,10 @@
             "Reinigen": "Main wash",
             "Klarspülen": "Final rinse",
             "in Sekunden; vor dem Start die geplante Dauer": "in seconds; before the start the planned duration",
-            "voraussichtliches Ende als Uhrzeit, leer wenn es keines gibt": "expected end as time of day, empty if there is none"
+            "voraussichtliches Ende als Uhrzeit, leer wenn es keines gibt": "expected end as time of day, empty if there is none",
+            "Programmnamen": "Program names",
+            "Meldung des Geräts": "Reported by the appliance",
+            "So heißen die Programme in der Variable „Programm“. Die Namen hängen von Marke und Modell ab: Trage hier ein, was auf deinem Gerät steht. Neue Programme erscheinen in der Liste, sobald sie am Gerät einmal gewählt wurden.": "These are the program names shown in the variable “Programm”. Names depend on brand and model: enter what your appliance shows. New programs appear in the list once they have been selected on the appliance."
         }
     }
 }

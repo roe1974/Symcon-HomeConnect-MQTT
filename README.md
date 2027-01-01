@@ -63,7 +63,15 @@ Zeiten in Sekunden (Laufzeit, Küchenwecker, geplante Dauer) werden als Dauer an
 
 Ereignisse (Art „Ereignis“) sind Ein/Aus-Variablen. Manche stehen am Gerät nur wenige Sekunden an, etwa „Küchenwecker abgelaufen“. Damit man sie sieht, bleibt die Variable mindestens 60 Sekunden ein (einstellbar, 0 schaltet das ab).
 
-Programm- und Phasennamen zeigt das Modul auf Deutsch, soweit sie in [libs/names.json](libs/names.json) stehen. Die Programmnamen stammen von Siemens-Geräten und stehen dort je Geräteart. Unbekannte Namen erscheinen so, wie das Gerät sie meldet.
+### Programmnamen
+
+Wie ein Programm heißt, hängt von Marke und Modell ab. Dasselbe Programm `Kurz60` heißt am einen Geschirrspüler „Kurz 60°“, am anderen „Speed 60°“. Deshalb hat jede Instanz im Formular die Tabelle **Programmnamen**:
+
+- Sie ist mit den Namen aus [libs/names.json](libs/names.json) vorbelegt. Die stammen von Siemens-Geräten.
+- Jedes Programm, das am Gerät einmal gewählt wurde, erscheint dort von selbst, notfalls mit dem Rohnamen.
+- In der Spalte „Name“ trägst du ein, was auf deinem Gerät steht. Nach dem Übernehmen zeigt die Variable „Programm“ diesen Namen.
+
+Phasen zeigt das Modul auf Deutsch, soweit sie in `libs/names.json` stehen.
 
 ## Gut zu wissen
 
@@ -101,6 +109,7 @@ php tests/check.php /pfad/zu/SymconStubs
 
 | Version | Änderung |
 |---|---|
+| 0.9 (Build 9) | Eigene Programmnamen je Gerät: Tabelle „Programmnamen“ im Formular, vorbelegt aus der mitgelieferten Liste. Docker-Anleitung: Hinweis zum übrig bleibenden Basis-Image. |
 | 0.9 (Build 8) | Weitere deutsche Namen (Pumpenfehler, Türfehler, Gerätedaten …). „Maschinenpflege fällig“ und „Trommelreinigung fällig“ sind vorausgewählt. Eine neu angehakte Variable wird auch dann gefüllt, wenn das Gerät gerade aus ist; das Formular zeigt dann die letzten Werte. |
 | 0.9 (Build 7) | Deutsche Programmnamen für Waschmaschine, Trockner, Geschirrspüler und Backofen (Siemens), je Geräteart getrennt. |
 | 0.9 (Build 6) | Zeiten wie Laufzeit und Küchenwecker werden als Dauer angezeigt, die Solltemperatur mit °C. Die Laufzeit steht auf 0, wenn das Gerät aus ist. |
