@@ -22,6 +22,7 @@ class HomeConnectMQTTConfigurator extends IPSModule
         'cooking_oven_'                   => 'Backofen',
         'cooking_hob_'                    => 'Kochfeld',
         'cooking_hood_'                   => 'Dunstabzug',
+        'cooking_common_'                 => 'Dunstabzug',
         'refrigeration_'                  => 'Kühlgerät',
         'consumerproducts_coffeemaker_'   => 'Kaffeevollautomat',
         'consumerproducts_cleaningrobot_' => 'Saugroboter',
