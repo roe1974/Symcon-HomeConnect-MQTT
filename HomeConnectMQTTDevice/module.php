@@ -10,6 +10,9 @@
  * es daraus „aufbereitete“ Werte (Status, Fertig, Restzeit, Ende, Fortschritt, Programm, Phase), weil die Rohwerte
  * der Geräte am Programmende oft stehen bleiben. Die Regeln dafür stammen aus Mitschriften echter Programmläufe.
  *
+ * Namen von Variablen, Programmen und Phasen sind fest deutsch: Eine Übersetzung im Modul würde sich nach der
+ * Sprache des Servers richten, nicht nach der des Benutzers. Das Formular übersetzt die Konsole über locale.json.
+ *
  * Diese Version liest nur. Sie schickt nichts an die Geräte.
  * Schreibt nichts ins Symcon-Meldungslog, nur in die Debug-Ausgabe der Instanz.
  */
@@ -531,7 +534,7 @@ class HomeConnectMQTTDevice extends IPSModule
         $a = $this->Aufbereitet();
         if (isset($a[$schluessel])) {
             [$ident, $name, $typ, $profil, $pos] = $a[$schluessel];
-            $this->MaintainVariable($ident, $this->Translate($name), $typ, $profil, $pos, $behalten);
+            $this->MaintainVariable($ident, $name, $typ, $profil, $pos, $behalten);
         }
     }
 
@@ -567,7 +570,7 @@ class HomeConnectMQTTDevice extends IPSModule
                 IPS_CreateVariableProfile($name, VARIABLETYPE_INTEGER);
             }
             foreach ($texte as $wert => $text) {
-                IPS_SetVariableProfileAssociation($name, $wert, $this->Translate($text), '', -1);
+                IPS_SetVariableProfileAssociation($name, $wert, $text, '', -1);
             }
         }
     }
@@ -582,9 +585,9 @@ class HomeConnectMQTTDevice extends IPSModule
         foreach ($this->Aufbereitet() as $schluessel => $a) {
             $zeilen[] = [
                 'Active' => $auswahl[$schluessel] ?? true,
-                'Name'   => $this->Translate($a[1]),
-                'Value'  => $this->Translate($a[5]),
-                'Kind'   => $this->Translate('aufbereitet'),
+                'Name'   => $a[1],
+                'Value'  => $a[5],
+                'Kind'   => 'aufbereitet',
                 'Key'    => $schluessel,
             ];
         }
@@ -594,38 +597,38 @@ class HomeConnectMQTTDevice extends IPSModule
                 'Active' => $auswahl[$thema] ?? $this->Vorgabe($thema),
                 'Name'   => $this->NameVon($thema),
                 'Value'  => (string) ($s[$thema] ?? ''),
-                'Kind'   => $this->Translate($ereignis ? 'Ereignis' : 'Rohwert'),
+                'Kind'   => $ereignis ? 'Ereignis' : 'Rohwert',
                 'Key'    => $thema,
             ];
         }
 
         $verbunden = ($s['#bridge'] ?? 'online') === 'online' && ($s['LWT'] ?? '') === 'online';
         $info = $this->Geraet() === ''
-            ? $this->Translate('Bitte den Gerätenamen eintragen oder die Instanz über den Konfigurator anlegen.')
-            : sprintf($this->Translate('Erkannt: %s. Verbunden: %s. Bekannte Werte: %d.'), $this->Translate($this->Geraeteart()), $this->Translate($verbunden ? 'ja' : 'nein'), count($this->Bekannt()));
+            ? 'Bitte den Gerätenamen eintragen oder die Instanz über den Konfigurator anlegen.'
+            : sprintf('Erkannt: %s. Verbunden: %s. Bekannte Werte: %d.', $this->Geraeteart(), $verbunden ? 'ja' : 'nein', count($this->Bekannt()));
 
         $form = [
             'elements' => [
                 ['type' => 'RowLayout', 'items' => [
-                    ['type' => 'ValidationTextBox', 'name' => 'Prefix', 'caption' => $this->Translate('MQTT-Präfix von hcpy'), 'width' => '250px'],
-                    ['type' => 'ValidationTextBox', 'name' => 'Device', 'caption' => $this->Translate('Gerätename in hcpy (z. B. washer)'), 'width' => '300px'],
-                    ['type' => 'NumberSpinner', 'name' => 'EventHold', 'caption' => $this->Translate('Ereignisse mindestens anzeigen'), 'suffix' => $this->Translate('Sekunden'), 'minimum' => 0, 'maximum' => 3600],
+                    ['type' => 'ValidationTextBox', 'name' => 'Prefix', 'caption' => 'MQTT-Präfix von hcpy', 'width' => '250px'],
+                    ['type' => 'ValidationTextBox', 'name' => 'Device', 'caption' => 'Gerätename in hcpy (z. B. washer)', 'width' => '300px'],
+                    ['type' => 'NumberSpinner', 'name' => 'EventHold', 'caption' => 'Ereignisse mindestens anzeigen', 'suffix' => 'Sekunden', 'minimum' => 0, 'maximum' => 3600],
                 ]],
-                ['type' => 'Label', 'caption' => $this->Translate('Für jeden angehakten Wert gibt es eine Variable. Wird der Haken entfernt, wird die Variable beim Übernehmen gelöscht. Neue Werte erscheinen hier, sobald das Gerät sie zum ersten Mal meldet.')],
+                ['type' => 'Label', 'caption' => 'Für jeden angehakten Wert gibt es eine Variable. Wird der Haken entfernt, wird die Variable beim Übernehmen gelöscht. Neue Werte erscheinen hier, sobald das Gerät sie zum ersten Mal meldet.'],
                 [
                     'type'                        => 'List',
                     'name'                        => 'Values',
-                    'caption'                     => $this->Translate('Werte'),
+                    'caption'                     => 'Werte',
                     'rowCount'                    => 20,
                     'add'                         => false,
                     'delete'                      => false,
                     'loadValuesFromConfiguration' => false,
                     'columns'                     => [
-                        ['caption' => $this->Translate('Variable'), 'name' => 'Active', 'width' => '90px', 'add' => false, 'edit' => ['type' => 'CheckBox']],
-                        ['caption' => $this->Translate('Name'), 'name' => 'Name', 'width' => '260px', 'add' => ''],
-                        ['caption' => $this->Translate('Aktuell / Bedeutung'), 'name' => 'Value', 'width' => '320px', 'add' => ''],
-                        ['caption' => $this->Translate('Art'), 'name' => 'Kind', 'width' => '110px', 'add' => ''],
-                        ['caption' => $this->Translate('Schlüssel'), 'name' => 'Key', 'width' => 'auto', 'add' => '', 'save' => true],
+                        ['caption' => 'Variable', 'name' => 'Active', 'width' => '90px', 'add' => false, 'edit' => ['type' => 'CheckBox']],
+                        ['caption' => 'Name', 'name' => 'Name', 'width' => '260px', 'add' => ''],
+                        ['caption' => 'Aktuell / Bedeutung', 'name' => 'Value', 'width' => '320px', 'add' => ''],
+                        ['caption' => 'Art', 'name' => 'Kind', 'width' => '110px', 'add' => ''],
+                        ['caption' => 'Schlüssel', 'name' => 'Key', 'width' => 'auto', 'add' => '', 'save' => true],
                     ],
                     'values'                      => $zeilen,
                 ],
@@ -633,10 +636,10 @@ class HomeConnectMQTTDevice extends IPSModule
             'actions' => [
                 ['type' => 'Label', 'caption' => $info],
                 ['type' => 'RowLayout', 'items' => [
-                    ['type' => 'Button', 'caption' => $this->Translate('Anonymen Export herunterladen'), 'onClick' => 'echo HCMQTT_Export($id);', 'download' => 'homeconnect-mqtt-export.txt'],
-                    ['type' => 'Button', 'caption' => $this->Translate('Werteliste leeren'), 'onClick' => 'HCMQTT_ResetList($id);', 'confirm' => $this->Translate('Die Liste der bekannten Werte wird geleert. Variablen bleiben erhalten. Die Liste füllt sich neu, sobald das Gerät wieder Werte meldet (am schnellsten nach einem Neustart des hcpy-Containers). Fortfahren?')],
+                    ['type' => 'Button', 'caption' => 'Anonymen Export herunterladen', 'onClick' => 'echo HCMQTT_Export($id);', 'download' => 'homeconnect-mqtt-export.txt'],
+                    ['type' => 'Button', 'caption' => 'Werteliste leeren', 'onClick' => 'HCMQTT_ResetList($id);', 'confirm' => 'Die Liste der bekannten Werte wird geleert. Variablen bleiben erhalten. Die Liste füllt sich neu, sobald das Gerät wieder Werte meldet (am schnellsten nach einem Neustart des hcpy-Containers). Fortfahren?'],
                 ]],
-                ['type' => 'Label', 'caption' => $this->Translate('Fehlen Werte? hcpy schickt nur Änderungen. Nach einem Neustart des hcpy-Containers kommen alle Werte einmal komplett.')],
+                ['type' => 'Label', 'caption' => 'Fehlen Werte? hcpy schickt nur Änderungen. Nach einem Neustart des hcpy-Containers kommen alle Werte einmal komplett.'],
             ],
             'status' => [],
         ];
@@ -768,14 +771,14 @@ class HomeConnectMQTTDevice extends IPSModule
     private function NameVon(string $thema): string
     {
         $n = $this->Namen()['keys'][$thema] ?? null;
-        return $n !== null ? $this->Translate($n) : substr($thema, 6);
+        return $n !== null ? $n : substr($thema, 6);
     }
 
     // Programm- und Phasennamen: bekannte übersetzen, unbekannte so lassen, wie das Gerät sie meldet
     private function Uebersetzt(string $wert): string
     {
         $n = $this->Namen()['values'][$wert] ?? null;
-        return $n !== null ? $this->Translate($n) : $wert;
+        return $n !== null ? $n : $wert;
     }
 
     // Die Geräteart ergibt sich aus den Namen der Werte, nicht aus dem Gerätenamen

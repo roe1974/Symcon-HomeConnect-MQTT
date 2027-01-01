@@ -116,8 +116,8 @@ class HomeConnectMQTTConfigurator extends IPSModule
         foreach ($g as $name => $art) {
             $zeilen[] = [
                 'address'    => $name,
-                'name'       => $art !== '' ? $this->Translate($art) : $name,
-                'kind'       => $art !== '' ? $this->Translate($art) : $this->Translate('noch unbekannt'),
+                'name'       => $art !== '' ? $art : $name,
+                'kind'       => $art !== '' ? $art : 'noch unbekannt',
                 'instanceID' => $vorhanden[$name] ?? 0,
                 'create'     => [
                     'moduleID'      => self::GERAET,
@@ -127,30 +127,30 @@ class HomeConnectMQTTConfigurator extends IPSModule
             unset($vorhanden[$name]);
         }
         foreach ($vorhanden as $name => $id) {                       // Instanz da, aber das Gerät hat sich (noch) nicht gemeldet
-            $zeilen[] = ['address' => $name, 'name' => $name, 'kind' => $this->Translate('hat sich noch nicht gemeldet'), 'instanceID' => $id];
+            $zeilen[] = ['address' => $name, 'name' => $name, 'kind' => 'hat sich noch nicht gemeldet', 'instanceID' => $id];
         }
 
         return json_encode([
             'elements' => [
-                ['type' => 'ValidationTextBox', 'name' => 'Prefix', 'caption' => $this->Translate('MQTT-Präfix von hcpy')],
+                ['type' => 'ValidationTextBox', 'name' => 'Prefix', 'caption' => 'MQTT-Präfix von hcpy'],
             ],
             'actions' => [
                 [
                     'type'     => 'Configurator',
                     'name'     => 'Devices',
-                    'caption'  => $this->Translate('Gefundene Geräte'),
+                    'caption'  => 'Gefundene Geräte',
                     'rowCount' => 10,
                     'delete'   => true,
                     'sort'     => ['column' => 'address', 'direction' => 'ascending'],
                     'columns'  => [
-                        ['caption' => $this->Translate('Gerätename in hcpy'), 'name' => 'address', 'width' => '250px'],
-                        ['caption' => $this->Translate('Name'), 'name' => 'name', 'width' => 'auto'],
-                        ['caption' => $this->Translate('Geräteart'), 'name' => 'kind', 'width' => '250px'],
+                        ['caption' => 'Gerätename in hcpy', 'name' => 'address', 'width' => '250px'],
+                        ['caption' => 'Name', 'name' => 'name', 'width' => 'auto'],
+                        ['caption' => 'Geräteart', 'name' => 'kind', 'width' => '250px'],
                     ],
                     'values'   => $zeilen,
                 ],
-                ['type' => 'Label', 'caption' => $this->Translate('Fehlt ein Gerät? hcpy schickt nur Änderungen. Gerät einschalten oder den hcpy-Container neu starten, dann dieses Fenster neu öffnen.')],
-                ['type' => 'Button', 'caption' => $this->Translate('Liste leeren'), 'onClick' => 'HCMQTTC_ClearList($id);', 'confirm' => $this->Translate('Die Liste der gefundenen Geräte wird geleert. Instanzen bleiben erhalten. Fortfahren?')],
+                ['type' => 'Label', 'caption' => 'Fehlt ein Gerät? hcpy schickt nur Änderungen. Gerät einschalten oder den hcpy-Container neu starten, dann dieses Fenster neu öffnen.'],
+                ['type' => 'Button', 'caption' => 'Liste leeren', 'onClick' => 'HCMQTTC_ClearList($id);', 'confirm' => 'Die Liste der gefundenen Geräte wird geleert. Instanzen bleiben erhalten. Fortfahren?'],
             ],
             'status' => [],
         ]);
