@@ -56,6 +56,10 @@ Den Ordner `docker` samt `config` auf den Docker-Rechner kopieren, `devices.json
 docker compose up -d --build
 ```
 
+**Anderer Datenordner (optional):** Standard ist der Ordner `config` neben `compose.yaml`. Soll er woanders liegen, `.env.example` nach `.env` kopieren und dort `HCPY_CONFIG=/absoluter/pfad` eintragen. Die `.env` gehört nicht zum Repository und bleibt bei Updates unberührt. Fehlt sie später, sucht Compose wieder neben `compose.yaml`.
+
+**Rechte:** `config.ini` und `devices-lokal.json` enthalten Zugangsdaten und Geräteschlüssel. Sie sollten nur für den Besitzer lesbar sein (`chmod 600`), der Ordner `chmod 700`.
+
 ## 5. Prüfen
 
 Nach etwa einer Minute:
@@ -95,4 +99,6 @@ docker compose build --pull --no-cache
 docker compose up -d
 ```
 
-Eine neuere hcpy-Fassung nur bewusst über `HCPY_COMMIT` im `Dockerfile` einstellen, die MQTT-Themen können sich ändern.
+Das Image wird lokal gebaut, Container-Verwaltungen zeigen dafür keine Updates an.
+
+Eine neuere hcpy-Fassung nur bewusst einstellen, die MQTT-Themen können sich ändern: `HCPY_COMMIT` im `Dockerfile` ändern und das Image-Tag in `compose.yaml` (`hcpy-bridge:<Stand>`) anpassen, dann `docker compose up -d --build`.

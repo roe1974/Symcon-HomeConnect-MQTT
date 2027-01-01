@@ -1,5 +1,6 @@
 # Zugangsdaten und Geräteschlüssel gehören NIE in dieses Repository
 config/
+.env
 config.ini
 devices*.json
 *.zip
