@@ -1,0 +1,12 @@
+{
+    "id": "{1BD7A235-E3C1-4408-A2E4-01B627E72C01}",
+    "name": "HomeConnect MQTT Configurator",
+    "type": 4,
+    "vendor": "Home Connect",
+    "aliases": ["HomeConnect MQTT Konfigurator", "HomeConnect MQTT Configurator", "hcpy"],
+    "url": "https://github.com/roe1974/Symcon-HomeConnect-MQTT",
+    "parentRequirements": ["{043EA491-0325-4ADD-8FC2-A30C8EEB4D3F}"],
+    "childRequirements": [],
+    "implemented": ["{7F7632D9-FA40-4F38-8DEA-C83CD4325A32}"],
+    "prefix": "HCMQTTC"
+}

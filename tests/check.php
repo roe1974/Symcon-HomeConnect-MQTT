@@ -1,0 +1,166 @@
+<?php
+
+/*
+ * Einzelprüfungen für beide Module. Braucht die offiziellen Stubs: https://github.com/symcon/SymconStubs
+ *
+ *   php tests/check.php <Pfad zu SymconStubs>
+ */
+
+require_once $argv[1] . '/autoload.php';
+
+IPS\Kernel::reset();
+IPS\ModuleLoader::loadLibrary(__DIR__ . '/../library.json');       // prüft nebenbei library.json und module.json
+IPS\ModuleLoader::loadLibrary(__DIR__ . '/stubs/library.json');
+
+const TEST_DEVICE = '{0D3C7E0A-6C1B-4E0E-8C3E-5A5B0B7E4F22}';
+const RX = '{7F7632D9-FA40-4F38-8DEA-C83CD4325A32}';
+
+$fehler = 0;
+function pruefe(string $was, $ist, $soll): void
+{
+    global $fehler;
+    $ok = $ist === $soll;
+    if (!$ok) {
+        $fehler++;
+    }
+    echo ($ok ? 'OK     ' : 'FEHLER ') . $was . ($ok ? '' : '  ist=' . json_encode($ist) . ' soll=' . json_encode($soll)) . "\n";
+}
+function paket(string $thema, string $wert, bool $maskiert = false): string
+{
+    return json_encode(['DataID' => RX, 'PacketType' => 3, 'QualityOfService' => 0, 'Retain' => true, 'Topic' => $thema, 'Payload' => $wert], $maskiert ? 0 : JSON_UNESCAPED_SLASHES);
+}
+function sende($g, string $thema, string $wert, bool $maskiert = false): bool
+{
+    $json = paket($thema, $wert, $maskiert);
+    if (preg_match('/^' . str_replace('/', '\/', $g->GetReceiveDataFilter()) . '$/', $json) !== 1) {
+        return false;
+    }
+    $g->ReceiveData($json);
+    return true;
+}
+function neu(string $name)
+{
+    $id = IPS_CreateInstance(TEST_DEVICE);
+    IPS_SetProperty($id, 'Device', $name);
+    IPS_ApplyChanges($id);
+    return [$id, IPS\InstanceManager::getInstanceInterface($id)];
+}
+
+// ---------------------------------------------------------------- Filter
+[$id, $g] = neu('oven');
+TestDevice::$uhr = 1000;
+pruefe('Filter: eigenes Gerät', sende($g, 'homeconnect/oven/state/bsh_common_setting_powerstate', 'On'), true);
+pruefe('Filter: eigenes Gerät, „/“ maskiert', sende($g, 'homeconnect/oven/state/bsh_common_status_doorstate', 'Closed', true), true);
+pruefe('Filter: Bridge-LWT', sende($g, 'homeconnect/LWT', 'online'), true);
+pruefe('Filter: anderes Gerät bleibt draußen', sende($g, 'homeconnect/washer/state/x_y', '1'), false);
+pruefe('Filter: ähnlicher Name bleibt draußen', sende($g, 'homeconnect/oven2/state/x_y', '1'), false);
+pruefe('Filter: anderes Präfix bleibt draußen', sende($g, 'zigbee2mqtt/oven/state/x_y', '1'), false);
+sende($g, 'homeconnect/oven/set', '{"uid":1}');
+sende($g, 'homeconnect/oven/LWT', 'online');
+HCMQTT_Settle($id);
+pruefe('Tür aus maskiertem Thema angekommen', $g->Wert('Door'), 0);
+
+// ---------------------------------------------------------------- Ereignis halten (Küchenwecker steht nur Sekunden an)
+$e = 'E_cooking_oven_event_cavity_001_alarmclockelapsed';
+$t = 'homeconnect/oven/event/cooking_oven_event_cavity_001_alarmclockelapsed';
+sende($g, $t, '{"event_type": "Off"}');
+pruefe('Ereignis-Variable angelegt (vorausgewählt)', $g->Wert($e), false);
+TestDevice::$uhr = 2000;
+sende($g, $t, '{"event_type": "Present"}');
+pruefe('Ereignis ein', $g->Wert($e), true);
+TestDevice::$uhr = 2007;
+sende($g, $t, '{"event_type": "Off"}');
+pruefe('Ereignis bleibt nach 7 s noch ein', $g->Wert($e), true);
+pruefe('Timer zum Zurücksetzen läuft', $g->TimerMs('EventReset') > 0, true);
+TestDevice::$uhr = 2061;
+HCMQTT_EventReset($id);
+pruefe('Ereignis nach 60 s aus', $g->Wert($e), false);
+pruefe('Timer wieder aus', $g->TimerMs('EventReset'), 0);
+
+// ---------------------------------------------------------------- Backofen: Temperatur, Status
+sende($g, 'homeconnect/oven/state/cooking_oven_status_cavity_001_currenttemperature', '182');
+sende($g, 'homeconnect/oven/state/bsh_common_status_operationstate', 'Run');
+sende($g, 'homeconnect/oven/state/bsh_common_root_activeprogram', '3DHotAir');
+HCMQTT_Settle($id);
+pruefe('Ofen läuft', $g->Wert('State'), 2);
+pruefe('Ofen Temperatur', $g->Wert('Temperature'), 182.0);
+pruefe('Ofen Programm (unbekannter Name bleibt roh)', $g->Wert('Program'), '3DHotAir');
+sende($g, 'homeconnect/oven/state/bsh_common_setting_powerstate', 'Standby');
+sende($g, 'homeconnect/oven/state/bsh_common_status_operationstate', 'Inactive');
+sende($g, 'homeconnect/oven/state/bsh_common_root_activeprogram', 'None');
+HCMQTT_Settle($id);
+pruefe('Ofen aus', $g->Wert('State'), 0);
+pruefe('Ofen Temperatur 0, wenn aus', $g->Wert('Temperature'), 0.0);
+pruefe('Ofen Programm leer', $g->Wert('Program'), '');
+
+// ---------------------------------------------------------------- Neustart von Symcon mitten im Lauf
+[$idW, $w] = neu('washer');
+foreach ([['LWT', 'online'], ['state/bsh_common_status_operationstate', 'Run'], ['state/bsh_common_root_activeprogram', 'Cotton'], ['state/bsh_common_option_remainingprogramtime', '3600'], ['state/bsh_common_option_programprogress', '40'], ['state/bsh_common_status_doorstate', 'Locked'], ['state/laundrycare_washer_option_processphase', 'Rinsing']] as [$k, $v]) {
+    sende($w, 'homeconnect/washer/' . $k, $v);
+}
+HCMQTT_Settle($idW);
+pruefe('Waschmaschine läuft', [$w->Wert('State'), $w->Wert('Remaining'), $w->Wert('Progress'), $w->Wert('Program'), $w->Wert('Phase'), $w->Wert('Door')], [2, 3600, 40, 'Baumwolle', 'Spülen', 2]);
+$w->PufferLeeren();
+IPS_ApplyChanges($idW);
+pruefe('nach Neustart gleicher Stand', [$w->Wert('State'), $w->Wert('Remaining'), $w->Wert('Progress')], [2, 3600, 40]);
+sende($w, 'homeconnect/washer/state/bsh_common_status_operationstate', 'Finished');
+sende($w, 'homeconnect/washer/state/bsh_common_root_activeprogram', 'None');
+sende($w, 'homeconnect/washer/state/bsh_common_status_doorstate', 'Closed');
+HCMQTT_Settle($idW);
+pruefe('fertig: Rest 0, 100 %, Programm bleibt', [$w->Wert('State'), $w->Wert('Finished'), $w->Wert('Remaining'), $w->Wert('Progress'), $w->Wert('Program')], [4, true, 0, 100, 'Baumwolle']);
+$w->PufferLeeren();
+IPS_ApplyChanges($idW);
+pruefe('„Fertig“ übersteht Neustart', [$w->Wert('State'), $w->Wert('Finished')], [4, true]);
+
+// ---------------------------------------------------------------- Auswahl im Formular
+$form = json_decode(IPS_GetConfigurationForm($idW), true);
+pruefe('Formular ist gültiges JSON mit Liste', $form['elements'][2]['type'] ?? null, 'List');
+$zeilen = $form['elements'][2]['values'];
+pruefe('Liste: 9 aufbereitete + 6 Rohwerte', count($zeilen), 15);
+$wahl = [];
+foreach ($zeilen as $z) {
+    $wahl[] = ['Key' => $z['Key'], 'Active' => $z['Key'] === '@phase' ? false : ($z['Key'] === 'state/bsh_common_status_doorstate' ? true : $z['Active'])];
+}
+IPS_SetProperty($idW, 'Values', json_encode($wahl));
+IPS_ApplyChanges($idW);
+pruefe('abgewählt: Variable Phase gelöscht', $w->Wert('Phase'), null);
+pruefe('angehakt: Rohwert-Variable angelegt und gefüllt', $w->Wert('S_bsh_common_status_doorstate'), 'Closed');
+$export = base64_decode(substr(HCMQTT_Export($idW), strlen('data:text/plain;base64,')));
+pruefe('Export nennt die Geräteart', strpos($export, 'Geräteart: Waschmaschine') !== false, true);
+
+sende($w, 'homeconnect/LWT', 'offline');
+HCMQTT_Settle($idW);
+pruefe('Bridge weg: nicht verbunden, aus', [$w->Wert('Connected'), $w->Wert('State'), $w->Wert('Finished')], [false, 0, false]);
+pruefe('Rohwert-Variable behält ihren letzten Wert', $w->Wert('S_bsh_common_status_doorstate'), 'Closed');
+
+// ---------------------------------------------------------------- Konfigurator
+$idK = IPS_CreateInstance('{1BD7A235-E3C1-4408-A2E4-01B627E72C01}');
+$k = IPS\InstanceManager::getInstanceInterface($idK);
+IPS_ApplyChanges($idK);
+foreach (['homeconnect/washer/LWT' => true, 'homeconnect/washer/state/laundrycare_washer_option_spinspeed' => true, 'homeconnect/dryer/state/laundrycare_dryer_option_dryingtarget' => true, 'homeconnect/LWT' => false, 'homeconnect/oven/set' => true, 'other/x/state/y' => false] as $thema => $durch) {
+    $json = paket($thema, 'x');
+    $passt = preg_match('/^' . str_replace('/', '\/', $k->GetReceiveDataFilter()) . '$/', $json) === 1;
+    pruefe('Konfigurator-Filter ' . $thema, $passt, $durch);
+    if ($passt) {
+        $k->ReceiveData($json);
+    }
+}
+foreach (['washer', 'oven'] as $name) {                                 // echte Geräteinstanzen, wie sie der Konfigurator anlegt
+    $idE = IPS_CreateInstance('{AA1C5142-B4AB-4202-A488-A8245CE48B19}');
+    IPS_SetProperty($idE, 'Device', $name);
+    IPS_ApplyChanges($idE);
+}
+$form = json_decode(IPS_GetConfigurationForm($idK), true);
+$liste = [];
+foreach ($form['actions'][0]['values'] as $z) {
+    $liste[$z['address']] = [$z['name'], $z['instanceID'] > 0, isset($z['create'])];
+}
+ksort($liste);
+pruefe('Konfigurator: Geräte, Art, vorhandene Instanzen', $liste, [
+    'dryer'  => ['Trockner', false, true],
+    'oven'   => ['oven', true, false],           // Instanz vorhanden, vom Konfigurator noch nicht gesehen
+    'washer' => ['Waschmaschine', true, true],
+]);
+
+echo $fehler === 0 ? "\nAlles in Ordnung.\n" : "\n$fehler Fehler.\n";
+exit($fehler === 0 ? 0 : 1);
