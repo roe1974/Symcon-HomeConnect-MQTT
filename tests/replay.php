@@ -46,7 +46,7 @@ $geraete = [];      // Name => [ID, Schnittstelle, Settle fällig, EventReset f�
 $zeile = function (string $name) use (&$geraete) {
     $g = $geraete[$name][1];
     $rest = (int) $g->Wert('Remaining');
-    $ende = (int) $g->Wert('End');
+    $ende = (string) $g->Wert('End');
     $t = getenv('OHNE_TEMP') ? null : $g->Wert('Temperature');
     return sprintf(
         '%-10s %-10s fertig=%d rest=%d:%02d ende=%s %3d%% prog=%-12s phase=%-22s tür=%-10s verb=%d%s',
@@ -55,7 +55,7 @@ $zeile = function (string $name) use (&$geraete) {
         $g->Wert('Finished'),
         intdiv($rest, 3600),
         intdiv($rest % 3600, 60),
-        $ende > 0 ? date('H:i', $ende) : '--:--',
+        $ende !== '' ? $ende : '--:--',
         $g->Wert('Progress'),
         $g->Wert('Program'),
         $g->Wert('Phase'),
@@ -103,8 +103,9 @@ foreach ($zeilen as [$zeit, $name, $thema, $wert]) {
     $g->ReceiveData($json);
     foreach ([2 => 'Settle', 3 => 'EventReset'] as $i => $timer) {
         $ms = $g->TimerMs($timer);
-        if ($ms > 0 && $geraete[$name][$i] === null) {
-            $geraete[$name][$i] = $zeit + (int) ceil($ms / 1000);
+        if ($ms > 0) {
+            $neu = $zeit + (int) ceil($ms / 1000);
+            $geraete[$name][$i] = $geraete[$name][$i] === null ? $neu : min($geraete[$name][$i], $neu);
         } elseif ($ms === 0) {
             $geraete[$name][$i] = null;
         }

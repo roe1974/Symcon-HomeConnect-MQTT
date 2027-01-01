@@ -95,11 +95,25 @@ pruefe('Ofen Programm leer', $g->Wert('Program'), '');
 
 // ---------------------------------------------------------------- Neustart von Symcon mitten im Lauf
 [$idW, $w] = neu('washer');
+
+// Vorschau vor dem Start: geplante Dauer als Restzeit, Ende = jetzt + Dauer, jede Minute nachgeführt
+TestDevice::$uhr = mktime(18, 36, 0, 1, 1, 2027);
+foreach ([['LWT', 'online'], ['state/bsh_common_status_operationstate', 'Ready'], ['state/bsh_common_root_selectedprogram', 'Cotton'], ['state/bsh_common_option_estimatedtotalprogramtime', '10620'], ['state/laundrycare_washer_option_spinspeed', 'RPM1400'], ['state/laundrycare_washer_option_temperature', 'GC60']] as [$k, $v]) {
+    sende($w, 'homeconnect/washer/' . $k, $v);
+}
+HCMQTT_Settle($idW);
+pruefe('Vorschau: Bereit, Restzeit = geplante Dauer, Ende als Uhrzeit', [$w->Wert('State'), $w->Wert('Remaining'), $w->Wert('End')], [1, 10620, '21:33']);
+pruefe('Vorschau: Timer läuft im Minutentakt', $w->TimerMs('Settle'), 60000);
+TestDevice::$uhr += 60;
+HCMQTT_Settle($idW);
+pruefe('Vorschau: Ende wandert mit der Uhr', $w->Wert('End'), '21:34');
+pruefe('Optionswerte lesbar', [$w->Wert('S_laundrycare_washer_option_spinspeed'), $w->Wert('S_laundrycare_washer_option_temperature')], ['1400 U/min', '60 °C']);
 foreach ([['LWT', 'online'], ['state/bsh_common_status_operationstate', 'Run'], ['state/bsh_common_root_activeprogram', 'Cotton'], ['state/bsh_common_option_remainingprogramtime', '3600'], ['state/bsh_common_option_programprogress', '40'], ['state/bsh_common_status_doorstate', 'Locked'], ['state/laundrycare_washer_option_processphase', 'Rinsing']] as [$k, $v]) {
     sende($w, 'homeconnect/washer/' . $k, $v);
 }
 HCMQTT_Settle($idW);
 pruefe('Waschmaschine läuft', [$w->Wert('State'), $w->Wert('Remaining'), $w->Wert('Progress'), $w->Wert('Program'), $w->Wert('Phase'), $w->Wert('Door')], [2, 3600, 40, 'Baumwolle', 'Spülen', 2]);
+pruefe('im Lauf: Ende aus der Restzeit, Timer aus', [$w->Wert('End'), $w->TimerMs('Settle')], ['19:37', 0]);
 $w->PufferLeeren();
 IPS_ApplyChanges($idW);
 pruefe('nach Neustart gleicher Stand', [$w->Wert('State'), $w->Wert('Remaining'), $w->Wert('Progress')], [2, 3600, 40]);
@@ -108,6 +122,7 @@ sende($w, 'homeconnect/washer/state/bsh_common_root_activeprogram', 'None');
 sende($w, 'homeconnect/washer/state/bsh_common_status_doorstate', 'Closed');
 HCMQTT_Settle($idW);
 pruefe('fertig: Rest 0, 100 %, Programm bleibt', [$w->Wert('State'), $w->Wert('Finished'), $w->Wert('Remaining'), $w->Wert('Progress'), $w->Wert('Program')], [4, true, 0, 100, 'Baumwolle']);
+pruefe('fertig: Ende leer', $w->Wert('End'), '');
 $w->PufferLeeren();
 IPS_ApplyChanges($idW);
 pruefe('„Fertig“ übersteht Neustart', [$w->Wert('State'), $w->Wert('Finished')], [4, true]);
@@ -116,7 +131,7 @@ pruefe('„Fertig“ übersteht Neustart', [$w->Wert('State'), $w->Wert('Finishe
 $form = json_decode(IPS_GetConfigurationForm($idW), true);
 pruefe('Formular ist gültiges JSON mit Liste', $form['elements'][2]['type'] ?? null, 'List');
 $zeilen = $form['elements'][2]['values'];
-pruefe('Liste: 9 aufbereitete + 6 Rohwerte', count($zeilen), 15);
+pruefe('Liste: 9 aufbereitete + 10 Rohwerte', count($zeilen), 19);
 $wahl = [];
 foreach ($zeilen as $z) {
     $wahl[] = ['Key' => $z['Key'], 'Active' => $z['Key'] === '@phase' ? false : ($z['Key'] === 'state/bsh_common_status_doorstate' ? true : $z['Active'])];

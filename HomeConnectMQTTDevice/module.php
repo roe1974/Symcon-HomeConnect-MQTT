@@ -39,6 +39,9 @@ class HomeConnectMQTTDevice extends IPSModule
     private const K_GEWAEHLT = 'state/bsh_common_root_selectedprogram';
     private const K_REST = 'state/bsh_common_option_remainingprogramtime';
     private const K_FORTSCHRITT = 'state/bsh_common_option_programprogress';
+    private const K_GEPLANT = 'state/bsh_common_option_estimatedtotalprogramtime';
+    private const VORSCHAU_AB = 300;       // s: kürzere „geplante Dauer“ ist ein Rest vom letzten Lauf, keine Vorschau
+    private const VORSCHAU_MS = 60000;     // so oft wird die Vorschau „Ende, wenn jetzt gestartet wird“ nachgeführt
     private const K_PHASE_TROCKNER = 'state/laundrycare_dryer_option_processphase';
 
     // Werte, die sehr oft kommen: sie werden nicht bei jeder Änderung dauerhaft gesichert
@@ -191,7 +194,7 @@ class HomeConnectMQTTDevice extends IPSModule
 
         $auswahl = $this->Auswahl();
         if ($auswahl[$thema] ?? $this->Vorgabe($thema)) {
-            $this->MaintainVariable($this->Ident($thema), $this->NameVon($thema), $this->VarTyp($b[$thema]), '', 100 + array_search($thema, array_keys($b)), true);
+            $this->MaintainVariable($this->Ident($thema), $this->NameVon($thema), $this->VarTyp($b[$thema]), '', 99 + count($b), true);
         }
         if (preg_match('#^state/cooking_oven_status_cavity_\d+_currenttemperature$#', $thema) && ($auswahl['@temperature'] ?? true)) {
             $this->AufbereitetPflegen('@temperature', true);         // gibt es nur beim Backofen
@@ -245,8 +248,29 @@ class HomeConnectMQTTDevice extends IPSModule
                 $this->SetzeWert($ident, is_numeric($wert) ? (float) $wert : 0.0);
                 break;
             default:
-                $this->SetzeWert($ident, $wert);
+                $this->SetzeWert($ident, $this->IstOption($thema) ? $this->Schoen($wert) : $wert);
         }
+    }
+
+    // Vom Benutzer gewählte Optionen (Temperatur, Drehzahl, Trockenziel …) werden lesbar gemacht.
+    // Alles andere, vor allem die Werte mit „(roh)“ im Namen, bleibt so, wie das Gerät es meldet.
+    private function IstOption(string $thema): bool
+    {
+        return strpos($thema, '_option_') !== false && substr($this->NameVon($thema), -5) !== '(roh)';
+    }
+
+    private function Schoen(string $wert): string
+    {
+        if (preg_match('/^RPM(\d+)$/', $wert, $m)) {
+            return $m[1] . ' U/min';
+        }
+        if (preg_match('/^GC(\d+)$/', $wert, $m)) {
+            return $m[1] . ' °C';
+        }
+        if (preg_match('/^Min(\d+)$/', $wert, $m)) {
+            return $m[1] . ' min';
+        }
+        return $this->Uebersetzt($wert);
     }
 
     // Ereignisse stehen an manchen Geräten nur wenige Sekunden an. Damit man sie sieht, bleibt die Variable
@@ -422,17 +446,25 @@ class HomeConnectMQTTDevice extends IPSModule
         } else {
             $fortschritt = $inBetrieb ? max(0, min(100, (int) ($s[self::K_FORTSCHRITT] ?? 0))) : 0;
         }
-        // Ende aus der Symcon-Uhr gerechnet (die Uhr im Gerät kann falsch gehen). Kleine Schwankungen
-        // von Minute zu Minute ändern den Wert nicht.
+        // Vorschau vor dem Start: Waschmaschine und Trockner melden die geplante Dauer des gewählten Programms.
+        // Dann zeigen Restzeit und Ende, was gälte, wenn jetzt gestartet würde.
+        $geplant = (int) ($s[self::K_GEPLANT] ?? 0);
+        $vorschau = $status === self::BEREIT && $zustand === 'Ready' && $geplant >= self::VORSCHAU_AB;
+        if ($vorschau) {
+            $rest = $geplant;
+        }
+        // Ende aus der Symcon-Uhr gerechnet (die Uhr im Gerät kann falsch gehen). Im Lauf ändern kleine
+        // Schwankungen von Minute zu Minute den Wert nicht.
         $ende = 0;
         if ($rest > 0) {
             $ende = (int) (round(($jetzt + $rest) / 60) * 60);
             $bisher = (int) ($l['end'] ?? 0);
-            if ($bisher > 0 && abs($ende - $bisher) <= 60) {
+            if (!$vorschau && $bisher > 0 && abs($ende - $bisher) <= 60) {
                 $ende = $bisher;
             }
         }
         $l['end'] = $ende;
+        $this->SetTimerInterval('Settle', $vorschau ? self::VORSCHAU_MS : 0);
 
         // Programm
         $gueltig = function ($p) {
@@ -483,7 +515,7 @@ class HomeConnectMQTTDevice extends IPSModule
         $this->SetzeWert('State', $status);
         $this->SetzeWert('Finished', $status === self::FERTIG);
         $this->SetzeWert('Remaining', $rest);
-        $this->SetzeWert('End', $ende);
+        $this->SetzeWert('End', $ende > 0 ? date('H:i', $ende) : '');
         $this->SetzeWert('Progress', $fortschritt);
         $this->SetzeWert('Program', $this->Uebersetzt($programm));
         $this->SetzeWert('Phase', $this->Uebersetzt($phase));
@@ -513,8 +545,8 @@ class HomeConnectMQTTDevice extends IPSModule
             '@connected' => ['Connected', 'Verbunden', VARIABLETYPE_BOOLEAN, '', 1, 'Gerät ist eingeschaltet und von der Bridge erreichbar'],
             '@state'     => ['State', 'Status', VARIABLETYPE_INTEGER, 'HCMQTT.State', 2, 'Aus, Bereit, Läuft, Pause, Fertig …'],
             '@finished'  => ['Finished', 'Fertig', VARIABLETYPE_BOOLEAN, '', 3, 'Programm fertig, bleibt bis die Tür aufgeht'],
-            '@remaining' => ['Remaining', 'Restzeit', VARIABLETYPE_INTEGER, ['PRESENTATION' => VARIABLE_PRESENTATION_DURATION, 'COUNTDOWN_TYPE' => 0, 'FORMAT' => 3, 'MILLISECONDS' => false], 4, 'in Sekunden, 0 wenn nichts läuft'],
-            '@end'       => ['End', 'Ende', VARIABLETYPE_INTEGER, ['PRESENTATION' => VARIABLE_PRESENTATION_DATE_TIME, 'DATE' => 0, 'TIME' => 1], 5, 'voraussichtliches Ende als Zeitstempel, 0 wenn nichts läuft'],
+            '@remaining' => ['Remaining', 'Restzeit', VARIABLETYPE_INTEGER, ['PRESENTATION' => VARIABLE_PRESENTATION_DURATION, 'COUNTDOWN_TYPE' => 0, 'FORMAT' => 3, 'MILLISECONDS' => false], 4, 'in Sekunden; vor dem Start die geplante Dauer'],
+            '@end'       => ['End', 'Ende', VARIABLETYPE_STRING, '', 5, 'voraussichtliches Ende als Uhrzeit, leer wenn es keines gibt'],
             '@progress'  => ['Progress', 'Fortschritt', VARIABLETYPE_INTEGER, '~Intensity.100', 6, '0 bis 100 %'],
             '@program'   => ['Program', 'Programm', VARIABLETYPE_STRING, '', 7, 'laufendes oder gewähltes Programm'],
             '@phase'     => ['Phase', 'Phase', VARIABLETYPE_STRING, '', 8, 'Programmabschnitt, nur während des Laufs'],
@@ -542,6 +574,10 @@ class HomeConnectMQTTDevice extends IPSModule
     private function VariablenPflegen(): void
     {
         $auswahl = $this->Auswahl();
+        $alt = @$this->GetIDForIdent('End');
+        if ($alt && IPS_GetVariable($alt)['VariableType'] !== VARIABLETYPE_STRING) {
+            $this->UnregisterVariable('End');                        // bis Build 4 war „Ende“ ein Zeitstempel
+        }
         foreach ($this->Aufbereitet() as $schluessel => $a) {
             $this->AufbereitetPflegen($schluessel, $auswahl[$schluessel] ?? true);
         }
@@ -658,7 +694,7 @@ class HomeConnectMQTTDevice extends IPSModule
         ];
         foreach ($this->Bekannt() as $thema => $typ) {
             $wert = (string) ($s[$thema] ?? '');
-            if (preg_match('/(mac|serial|deviceid|ssid|ipv4|ipv6|address|hostname|shipsn|fdstring|vib|customerindex|e_nr|enumber)/i', $thema)) {
+            if (preg_match('/(mac|serial|deviceid|deviceinfo|ssid|ipv4|ipv6|address|hostname|shipsn|fdstring|vib|customerindex|e_nr|enumber)/i', $thema)) {
                 $wert = '(entfernt)';
             }
             $zeilen[] = $thema . ' [' . $typ . '] = ' . $wert;

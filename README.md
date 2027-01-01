@@ -45,8 +45,8 @@ Die Rohwerte der Geräte bleiben am Programmende oft stehen (zum Beispiel Restze
 | Verbunden | `Connected` | Gerät ist eingeschaltet und für hcpy erreichbar |
 | Status | `State` | 0 Aus, 1 Bereit, 2 Läuft, 3 Pause, 4 Fertig, 5 Startzeit vorgewählt, 6 Eingriff nötig, 7 Fehler, 8 Abbruch |
 | Fertig | `Finished` | wird beim Programmende gesetzt und bleibt, bis die Tür aufgeht, ein neues Programm startet oder das Gerät nicht mehr verbunden ist |
-| Restzeit | `Remaining` | Sekunden, 0 wenn nichts läuft |
-| Ende | `End` | voraussichtliches Ende als Zeitstempel, aus der Uhr von Symcon gerechnet, 0 wenn nichts läuft |
+| Restzeit | `Remaining` | Sekunden. Vor dem Start die geplante Dauer des gewählten Programms (Waschmaschine, Trockner), sonst 0 |
+| Ende | `End` | voraussichtliches Ende als Uhrzeit (Text, z. B. `19:45`), aus der Uhr von Symcon gerechnet. Vor dem Start: das Ende, wenn jetzt gestartet würde. Leer, wenn es keines gibt |
 | Fortschritt | `Progress` | 0 bis 100 %, bei „Fertig“ fest 100 |
 | Programm | `Program` | laufendes oder gewähltes Programm |
 | Phase | `Phase` | Programmabschnitt (z. B. Spülen, Schranktrocken), nur während des Laufs |
@@ -58,6 +58,8 @@ Die aufbereiteten Werte werden etwa 2 Sekunden nach einer Meldung neu gerechnet,
 ### Rohwerte und Ereignisse
 
 Alle anderen Zeilen der Liste sind Werte, wie das Gerät sie meldet. Einige sinnvolle sind vorausgewählt (z. B. Solltemperatur und Küchenwecker beim Backofen, Temperatur und Drehzahl bei der Waschmaschine).
+
+Gewählte Optionen zeigt das Modul lesbar: `60 °C` statt `GC60`, `1400 U/min` statt `RPM1400`. Werte mit „(roh)“ im Namen bleiben so, wie das Gerät sie meldet.
 
 Ereignisse (Art „Ereignis“) sind Ein/Aus-Variablen. Manche stehen am Gerät nur wenige Sekunden an, etwa „Küchenwecker abgelaufen“. Damit man sie sieht, bleibt die Variable mindestens 60 Sekunden ein (einstellbar, 0 schaltet das ab).
 
@@ -99,6 +101,7 @@ php tests/check.php /pfad/zu/SymconStubs
 
 | Version | Änderung |
 |---|---|
+| 0.9 (Build 5) | Restzeit und Ende zeigen vor dem Start die Vorschau aus der geplanten Dauer. „Ende“ ist jetzt eine Uhrzeit als Text statt eines Zeitstempels (die Variable wird neu angelegt). Optionswerte lesbar (`60 °C`, `1400 U/min`). Doppelte Positionen bei neuen Variablen behoben. |
 | 0.9 (Build 4) | Formulare blieben in deutscher Konsole englisch. `locale.json` enthält jetzt auch eine deutsche Tabelle. Die Module heißen jetzt „Home Connect MQTT …“ mit Leerzeichen, wie das Cloud-Modul. |
 | 0.9 (Build 3) | Formulare erschienen auf Servern mit englischer Spracheinstellung englisch. Das Modul übersetzt jetzt nicht mehr selbst: Formulare übersetzt die Konsole, Variablen-, Programm- und Phasennamen sind fest deutsch. |
 | 0.9 (Build 2) | In „Instanz hinzufügen“ heißen die Module „Home Connect MQTT Konfigurator“ und „Home Connect MQTT Gerät“; doppelte Einträge entfernt. |

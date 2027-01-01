@@ -73,6 +73,12 @@
         "FinishedAntiCrease": "Knitterschutz",
         "PreRinse": "Vorspülen",
         "MainWash": "Reinigen",
-        "FinalRinse": "Klarspülen"
+        "FinalRinse": "Klarspülen",
+        "Cold": "Kalt",
+        "Off": "Aus",
+        "On": "Ein",
+        "CupboardDry": "Schranktrocken",
+        "IronDry": "Bügeltrocken",
+        "RPMOff": "ohne Schleudern"
     }
 }

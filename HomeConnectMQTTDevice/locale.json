@@ -36,8 +36,6 @@
             "Gerät ist eingeschaltet und von der Bridge erreichbar": "Gerät ist eingeschaltet und von der Bridge erreichbar",
             "Aus, Bereit, Läuft, Pause, Fertig …": "Aus, Bereit, Läuft, Pause, Fertig …",
             "Programm fertig, bleibt bis die Tür aufgeht": "Programm fertig, bleibt bis die Tür aufgeht",
-            "in Sekunden, 0 wenn nichts läuft": "in Sekunden, 0 wenn nichts läuft",
-            "voraussichtliches Ende als Zeitstempel, 0 wenn nichts läuft": "voraussichtliches Ende als Zeitstempel, 0 wenn nichts läuft",
             "0 bis 100 %": "0 bis 100 %",
             "laufendes oder gewähltes Programm": "laufendes oder gewähltes Programm",
             "Programmabschnitt, nur während des Laufs": "Programmabschnitt, nur während des Laufs",
@@ -132,7 +130,9 @@
             "Knitterschutz": "Knitterschutz",
             "Vorspülen": "Vorspülen",
             "Reinigen": "Reinigen",
-            "Klarspülen": "Klarspülen"
+            "Klarspülen": "Klarspülen",
+            "in Sekunden; vor dem Start die geplante Dauer": "in Sekunden; vor dem Start die geplante Dauer",
+            "voraussichtliches Ende als Uhrzeit, leer wenn es keines gibt": "voraussichtliches Ende als Uhrzeit, leer wenn es keines gibt"
         },
         "en": {
             "Aktuell / Bedeutung": "Current / meaning",
@@ -170,8 +170,6 @@
             "Gerät ist eingeschaltet und von der Bridge erreichbar": "appliance is switched on and reachable by the bridge",
             "Aus, Bereit, Läuft, Pause, Fertig …": "Off, Ready, Running, Paused, Finished …",
             "Programm fertig, bleibt bis die Tür aufgeht": "program finished, stays until the door is opened",
-            "in Sekunden, 0 wenn nichts läuft": "in seconds, 0 when nothing is running",
-            "voraussichtliches Ende als Zeitstempel, 0 wenn nichts läuft": "expected end as timestamp, 0 when nothing is running",
             "0 bis 100 %": "0 to 100 %",
             "laufendes oder gewähltes Programm": "running or selected program",
             "Programmabschnitt, nur während des Laufs": "program phase, only while running",
@@ -266,7 +264,9 @@
             "Knitterschutz": "Anti-crease",
             "Vorspülen": "Pre-rinse",
             "Reinigen": "Main wash",
-            "Klarspülen": "Final rinse"
+            "Klarspülen": "Final rinse",
+            "in Sekunden; vor dem Start die geplante Dauer": "in seconds; before the start the planned duration",
+            "voraussichtliches Ende als Uhrzeit, leer wenn es keines gibt": "expected end as time of day, empty if there is none"
         }
     }
 }
