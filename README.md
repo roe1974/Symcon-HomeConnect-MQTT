@@ -99,6 +99,7 @@ php tests/check.php /pfad/zu/SymconStubs
 
 | Version | Änderung |
 |---|---|
+| 0.9 (Build 4) | Formulare blieben in deutscher Konsole englisch. `locale.json` enthält jetzt auch eine deutsche Tabelle. |
 | 0.9 (Build 3) | Formulare erschienen auf Servern mit englischer Spracheinstellung englisch. Das Modul übersetzt jetzt nicht mehr selbst: Formulare übersetzt die Konsole, Variablen-, Programm- und Phasennamen sind fest deutsch. |
 | 0.9 (Build 2) | In „Instanz hinzufügen“ heißen die Module „HomeConnect MQTT Konfigurator“ und „HomeConnect MQTT Gerät“; doppelte Einträge entfernt. |
 | 0.9 (Build 1) | Erste Testversion: Konfigurator und Gerät, nur lesen. Docker-Anleitung nach `docs/docker` verschoben und um das Kapitel „Gerät antwortet nur dem Router“ und die Fehlersuche erweitert. |
