@@ -529,7 +529,7 @@ class HomeConnectMQTTDevice extends IPSModule
         $this->SetzeWert('Remaining', $rest);
         $this->SetzeWert('End', $ende > 0 ? date('H:i', $ende) : '');
         $this->SetzeWert('Progress', $fortschritt);
-        $this->SetzeWert('Program', $this->Uebersetzt($programm));
+        $this->SetzeWert('Program', $this->Programmname($programm));
         $this->SetzeWert('Phase', $this->Uebersetzt($phase));
         if ($tuer !== null) {
             $this->SetzeWert('Door', $tuer);
@@ -836,6 +836,23 @@ class HomeConnectMQTTDevice extends IPSModule
     {
         $n = $this->Namen()['values'][$wert] ?? null;
         return $n !== null ? $n : $wert;
+    }
+
+    // Programmnamen stehen je Geräteart, weil derselbe Rohname je nach Gerät anders heißt
+    // (NightWash: am Geschirrspüler „Flüster 50°“, an der Waschmaschine „Nacht Waschen Mix“).
+    private function Programmname(string $wert): string
+    {
+        if ($wert === '') {
+            return '';
+        }
+        $art = $this->Geraeteart();
+        $programme = $this->Namen()['programs'] ?? [];
+        foreach ($art === 'Waschtrockner' ? ['Waschtrockner', 'Waschmaschine', 'Trockner'] : [$art] as $a) {
+            if (isset($programme[$a][$wert])) {
+                return $programme[$a][$wert];
+            }
+        }
+        return $wert;
     }
 
     // Die Geräteart ergibt sich aus den Namen der Werte, nicht aus dem Gerätenamen
