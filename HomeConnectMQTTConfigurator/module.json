@@ -3,7 +3,7 @@
     "name": "HomeConnect MQTT Configurator",
     "type": 4,
     "vendor": "Home Connect",
-    "aliases": [],
+    "aliases": ["HomeConnect MQTT Konfigurator"],
     "url": "https://github.com/roe1974/Symcon-HomeConnect-MQTT",
     "parentRequirements": ["{043EA491-0325-4ADD-8FC2-A30C8EEB4D3F}"],
     "childRequirements": [],
