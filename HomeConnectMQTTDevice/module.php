@@ -366,7 +366,7 @@ class HomeConnectMQTTDevice extends IPSModule
         $jetzt = $this->Jetzt();
 
         $verbunden = ($s['#bridge'] ?? 'online') === 'online'
-            && (($s['LWT'] ?? '') === 'online' || (!isset($s['LWT']) && count($s) > 1));
+            && (($s['LWT'] ?? '') === 'online' || (!isset($s['LWT']) && count(array_diff_key($s, ['#bridge' => 1])) > 0));
         $fertig = $verbunden && !empty($l['fin']);
         $zustand = $s[self::K_ZUSTAND] ?? '';
         $einaus = $s[self::K_EINAUS] ?? '';
