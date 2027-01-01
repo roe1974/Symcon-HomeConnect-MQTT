@@ -13,7 +13,7 @@ The full documentation is in German: [README.md](README.md). Short version:
 3. Add the instance **Home Connect MQTT Konfigurator**, select the appliances it lists and create them.
 4. Restart the hcpy container once (`docker restart hcpy`). hcpy only sends changes; after a restart it sends every value once.
 
-Each appliance is one instance. Its form lists every value the appliance has reported; each checked value gets a variable. In addition the module provides prepared values that behave the same for all appliances: `Connected`, `State` (0 off, 1 ready, 2 running, 3 paused, 4 finished, 5 delayed start, 6 action required, 7 error, 8 aborting), `Finished`, `Remaining` (seconds), `End` (timestamp), `Progress`, `Program`, `Phase`, `Door` (0 closed, 1 open, 2 locked) and, for ovens, `Temperature`.
+Each appliance is one instance. Its form lists every value the appliance has reported; each checked value gets a variable. In addition the module provides prepared values that behave the same for all appliances: `Connected`, `State` (0 off, 1 ready, 2 running, 3 paused, 4 finished, 5 delayed start, 6 action required, 7 error, 8 aborting), `Finished`, `Remaining` (seconds), `End` (time of day as text), `Progress`, `Program`, `Phase`, `Door` (0 closed, 1 open, 2 locked) and, for ovens, `Temperature`.
 
 The configuration forms are available in English; names of variables, programs and phases are German for now.
 
