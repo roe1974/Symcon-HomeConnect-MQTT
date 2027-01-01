@@ -1,5 +1,5 @@
 {
-    "_hinweis": "Deutsche Namen für Werte (keys) und für Programm- und Phasennamen (values). Fehlt ein Eintrag, zeigt das Modul den Rohnamen. Ergänzungen gern als Pull Request. Englisch steht in den locale.json der Module.",
+    "_hinweis": "Deutsche Namen für Werte (keys), für Programme je Geräteart (programs) und für Phasen und Optionswerte (values). Fehlt ein Eintrag, zeigt das Modul den Rohnamen. Programme stehen je Geräteart, weil derselbe Rohname je nach Gerät anders heißt (NightWash). Ergänzungen gern als Pull Request.",
     "keys": {
         "state/bsh_common_status_operationstate": "Betriebszustand (roh)",
         "state/bsh_common_status_doorstate": "Tür (roh)",
@@ -55,9 +55,70 @@
         "event/cooking_oven_event_cavity_001_fastpreheatfinished": "Schnellaufheizen fertig",
         "event/cooking_oven_event_cavity_001_programfinished": "Programm fertig (roh)"
     },
+    "programs": {
+        "Waschmaschine": {
+            "Cotton": "Baumwolle",
+            "CottonEco": "Baumwolle Eco",
+            "EasyCare": "Pflegeleicht",
+            "Mix": "Schnell/Mix",
+            "DelicatesSilk": "Fein/Seide",
+            "Wool": "Wolle",
+            "DrumClean": "Trommel Reinigung",
+            "Rinse": "Spülen",
+            "Spin": "Schleudern",
+            "Drain": "Abpumpen",
+            "Dessous": "Dessous",
+            "Curtains": "Gardinen",
+            "Sensitive": "Hygiene",
+            "Super15": "Super 15",
+            "Darkwash": "Pflegeleicht plus",
+            "NightWash": "Nacht Waschen Mix",
+            "Outdoor": "Outdoor",
+            "ShirtsBlouses": "Hemden Business"
+        },
+        "Trockner": {
+            "Cotton": "Baumwolle",
+            "Synthetic": "Pflegeleicht",
+            "Mix": "Schnell/Mix",
+            "Dessous": "Dessous",
+            "WoolFinish": "Wolle Finish",
+            "TimeCold": "Zeit kalt",
+            "TimeWarm": "Zeit warm",
+            "Hygiene": "Hygiene",
+            "Super40": "Super 40",
+            "Towels": "Handtücher",
+            "Outdoor": "Outdoor",
+            "Pillow": "Kopfkissen",
+            "Blankets": "Steppdecken",
+            "BusinessShirts": "Hemden"
+        },
+        "Geschirrspüler": {
+            "Auto2": "Auto 45°-65°",
+            "Intensiv70": "Intensiv 70°",
+            "Eco50": "Eco 50°",
+            "NightWash": "Flüster 50°",
+            "Kurz60": "Kurz 60°",
+            "Glas40": "Glas 40°",
+            "Quick45": "Quick 45°"
+        },
+        "Backofen": {
+            "3DHotAir": "3D Heißluft",
+            "TopBottomHeating": "Ober-/Unterhitze",
+            "HotAirGentle": "Heißluft sanft",
+            "TopBottomHeatingEco": "Ober-/Unterhitze sanft",
+            "AirFry": "Air Fry",
+            "HotAirGrilling": "Umluftgrillen",
+            "GrillLargeArea": "Grill große Fläche",
+            "GrillSmallArea": "Grill kleine Fläche",
+            "PizzaSetting": "Pizzastufe",
+            "FrozenHeatupSpecial": "coolStart Funktion",
+            "SlowCook": "Sanftgaren",
+            "BottomHeating": "Unterhitze",
+            "KeepWarm": "Warmhalten",
+            "PreheatOvenware": "Geschirr vorwärmen"
+        }
+    },
     "values": {
-        "Cotton": "Baumwolle",
-        "EasyCare": "Pflegeleicht",
         "DetergentDispensing": "Waschmittel einspülen",
         "LoadAdjustActive": "Beladung erkennen",
         "Washing": "Waschen",

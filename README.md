@@ -63,7 +63,7 @@ Zeiten in Sekunden (Laufzeit, Küchenwecker, geplante Dauer) werden als Dauer an
 
 Ereignisse (Art „Ereignis“) sind Ein/Aus-Variablen. Manche stehen am Gerät nur wenige Sekunden an, etwa „Küchenwecker abgelaufen“. Damit man sie sieht, bleibt die Variable mindestens 60 Sekunden ein (einstellbar, 0 schaltet das ab).
 
-Programm- und Phasennamen zeigt das Modul auf Deutsch, soweit sie in [libs/names.json](libs/names.json) stehen. Unbekannte Namen erscheinen so, wie das Gerät sie meldet (z. B. `Auto2`).
+Programm- und Phasennamen zeigt das Modul auf Deutsch, soweit sie in [libs/names.json](libs/names.json) stehen. Die Programmnamen stammen von Siemens-Geräten und stehen dort je Geräteart. Unbekannte Namen erscheinen so, wie das Gerät sie meldet.
 
 ## Gut zu wissen
 
@@ -101,6 +101,7 @@ php tests/check.php /pfad/zu/SymconStubs
 
 | Version | Änderung |
 |---|---|
+| 0.9 (Build 7) | Deutsche Programmnamen für Waschmaschine, Trockner, Geschirrspüler und Backofen (Siemens), je Geräteart getrennt. |
 | 0.9 (Build 6) | Zeiten wie Laufzeit und Küchenwecker werden als Dauer angezeigt, die Solltemperatur mit °C. Die Laufzeit steht auf 0, wenn das Gerät aus ist. |
 | 0.9 (Build 5) | Restzeit und Ende zeigen vor dem Start die Vorschau aus der geplanten Dauer. „Ende“ ist jetzt eine Uhrzeit als Text statt eines Zeitstempels (die Variable wird neu angelegt). Optionswerte lesbar (`60 °C`, `1400 U/min`). Doppelte Positionen bei neuen Variablen behoben. |
 | 0.9 (Build 4) | Formulare blieben in deutscher Konsole englisch. `locale.json` enthält jetzt auch eine deutsche Tabelle. Die Module heißen jetzt „Home Connect MQTT …“ mit Leerzeichen, wie das Cloud-Modul. |

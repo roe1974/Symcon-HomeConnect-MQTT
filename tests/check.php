@@ -87,7 +87,7 @@ pruefe('Ofen Temperatur', $g->Wert('Temperature'), 182.0);
 sende($g, 'homeconnect/oven/state/bsh_common_option_elapsedprogramtime', '2563');
 sende($g, 'homeconnect/oven/state/cooking_oven_option_setpointtemperature', '180');
 pruefe('Ofen Laufzeit im Betrieb', $g->Wert('S_bsh_common_option_elapsedprogramtime'), 2563);
-pruefe('Ofen Programm (unbekannter Name bleibt roh)', $g->Wert('Program'), '3DHotAir');
+pruefe('Ofen Programm', $g->Wert('Program'), '3D Heißluft');
 sende($g, 'homeconnect/oven/state/bsh_common_setting_powerstate', 'Standby');
 sende($g, 'homeconnect/oven/state/bsh_common_status_operationstate', 'Inactive');
 sende($g, 'homeconnect/oven/state/bsh_common_root_activeprogram', 'None');
@@ -133,6 +133,25 @@ $w->PufferLeeren();
 IPS_ApplyChanges($idW);
 pruefe('„Fertig“ übersteht Neustart', [$w->Wert('State'), $w->Wert('Finished')], [4, true]);
 
+// ---------------------------------------------------------------- Programmnamen je Geräteart
+sende($w, 'homeconnect/washer/state/bsh_common_status_doorstate', 'Open');
+sende($w, 'homeconnect/washer/state/bsh_common_status_operationstate', 'Ready');
+sende($w, 'homeconnect/washer/state/bsh_common_root_selectedprogram', 'NightWash');
+HCMQTT_Settle($idW);
+pruefe('NightWash an der Waschmaschine', $w->Wert('Program'), 'Nacht Waschen Mix');
+[$idD, $d] = neu('dishwasher');
+foreach ([['LWT', 'online'], ['state/dishcare_dishwasher_status_programphase', 'None'], ['state/bsh_common_setting_powerstate', 'On'], ['state/bsh_common_status_operationstate', 'Ready'], ['state/bsh_common_root_selectedprogram', 'NightWash']] as [$k, $v]) {
+    sende($d, 'homeconnect/dishwasher/' . $k, $v);
+}
+HCMQTT_Settle($idD);
+pruefe('NightWash am Geschirrspüler', $d->Wert('Program'), 'Flüster 50°');
+sende($d, 'homeconnect/dishwasher/state/bsh_common_root_selectedprogram', 'Auto2');
+HCMQTT_Settle($idD);
+pruefe('Auto2 am Geschirrspüler', $d->Wert('Program'), 'Auto 45°-65°');
+sende($d, 'homeconnect/dishwasher/state/bsh_common_root_selectedprogram', 'Unbekannt99');
+HCMQTT_Settle($idD);
+pruefe('unbekanntes Programm bleibt roh', $d->Wert('Program'), 'Unbekannt99');
+
 // ---------------------------------------------------------------- Auswahl im Formular
 $form = json_decode(IPS_GetConfigurationForm($idW), true);
 pruefe('Formular ist gültiges JSON mit Liste', $form['elements'][2]['type'] ?? null, 'List');
@@ -145,14 +164,14 @@ foreach ($zeilen as $z) {
 IPS_SetProperty($idW, 'Values', json_encode($wahl));
 IPS_ApplyChanges($idW);
 pruefe('abgewählt: Variable Phase gelöscht', $w->Wert('Phase'), null);
-pruefe('angehakt: Rohwert-Variable angelegt und gefüllt', $w->Wert('S_bsh_common_status_doorstate'), 'Closed');
+pruefe('angehakt: Rohwert-Variable angelegt und gefüllt', $w->Wert('S_bsh_common_status_doorstate'), 'Open');
 $export = base64_decode(substr(HCMQTT_Export($idW), strlen('data:text/plain;base64,')));
 pruefe('Export nennt die Geräteart', strpos($export, 'Geräteart: Waschmaschine') !== false, true);
 
 sende($w, 'homeconnect/LWT', 'offline');
 HCMQTT_Settle($idW);
 pruefe('Bridge weg: nicht verbunden, aus', [$w->Wert('Connected'), $w->Wert('State'), $w->Wert('Finished')], [false, 0, false]);
-pruefe('Rohwert-Variable behält ihren letzten Wert', $w->Wert('S_bsh_common_status_doorstate'), 'Closed');
+pruefe('Rohwert-Variable behält ihren letzten Wert', $w->Wert('S_bsh_common_status_doorstate'), 'Open');
 
 // ---------------------------------------------------------------- Konfigurator
 $idK = IPS_CreateInstance('{1BD7A235-E3C1-4408-A2E4-01B627E72C01}');
