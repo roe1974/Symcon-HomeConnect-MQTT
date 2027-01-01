@@ -84,6 +84,9 @@ sende($g, 'homeconnect/oven/state/bsh_common_root_activeprogram', '3DHotAir');
 HCMQTT_Settle($id);
 pruefe('Ofen läuft', $g->Wert('State'), 2);
 pruefe('Ofen Temperatur', $g->Wert('Temperature'), 182.0);
+sende($g, 'homeconnect/oven/state/bsh_common_option_elapsedprogramtime', '2563');
+sende($g, 'homeconnect/oven/state/cooking_oven_option_setpointtemperature', '180');
+pruefe('Ofen Laufzeit im Betrieb', $g->Wert('S_bsh_common_option_elapsedprogramtime'), 2563);
 pruefe('Ofen Programm (unbekannter Name bleibt roh)', $g->Wert('Program'), '3DHotAir');
 sende($g, 'homeconnect/oven/state/bsh_common_setting_powerstate', 'Standby');
 sende($g, 'homeconnect/oven/state/bsh_common_status_operationstate', 'Inactive');
@@ -92,6 +95,9 @@ HCMQTT_Settle($id);
 pruefe('Ofen aus', $g->Wert('State'), 0);
 pruefe('Ofen Temperatur 0, wenn aus', $g->Wert('Temperature'), 0.0);
 pruefe('Ofen Programm leer', $g->Wert('Program'), '');
+pruefe('Ofen Laufzeit 0, wenn aus', $g->Wert('S_bsh_common_option_elapsedprogramtime'), 0);
+$v = IPS_GetVariable(IPS_GetObjectIDByIdent('S_cooking_oven_option_setpointtemperature', $id));
+pruefe('Solltemperatur mit Profil', [$g->Wert('S_cooking_oven_option_setpointtemperature'), $v['VariableProfile'] ?? ($v['VariablePresentation']['PROFILE'] ?? '?')], [180, 'HCMQTT.Celsius']);
 
 // ---------------------------------------------------------------- Neustart von Symcon mitten im Lauf
 [$idW, $w] = neu('washer');

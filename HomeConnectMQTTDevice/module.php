@@ -194,7 +194,7 @@ class HomeConnectMQTTDevice extends IPSModule
 
         $auswahl = $this->Auswahl();
         if ($auswahl[$thema] ?? $this->Vorgabe($thema)) {
-            $this->MaintainVariable($this->Ident($thema), $this->NameVon($thema), $this->VarTyp($b[$thema]), '', 99 + count($b), true);
+            $this->MaintainVariable($this->Ident($thema), $this->NameVon($thema), $this->VarTyp($b[$thema]), $this->RohDarstellung($thema, $b[$thema]), 99 + count($b), true);
         }
         if (preg_match('#^state/cooking_oven_status_cavity_\d+_currenttemperature$#', $thema) && ($auswahl['@temperature'] ?? true)) {
             $this->AufbereitetPflegen('@temperature', true);         // gibt es nur beim Backofen
@@ -219,6 +219,18 @@ class HomeConnectMQTTDevice extends IPSModule
             return 'f';
         }
         return 's';
+    }
+
+    // Zeiten in Sekunden werden als Dauer angezeigt, Solltemperaturen mit Einheit. Alles andere ohne Darstellung.
+    private function RohDarstellung(string $thema, string $typ)
+    {
+        if ($typ === 'i' && preg_match('/(elapsedprogramtime|alarmclock|estimatedtotalprogramtime|finishinrelative|startinrelative|_option_duration)$/', $thema)) {
+            return ['PRESENTATION' => VARIABLE_PRESENTATION_DURATION, 'COUNTDOWN_TYPE' => 0, 'FORMAT' => 3, 'MILLISECONDS' => false];
+        }
+        if (preg_match('/setpointtemperature$/', $thema)) {
+            return $typ === 'i' ? 'HCMQTT.Celsius' : ($typ === 'f' ? '~Temperature' : '');
+        }
+        return '';
     }
 
     private function VarTyp(string $typ): int
@@ -531,6 +543,11 @@ class HomeConnectMQTTDevice extends IPSModule
             }
         }
 
+        // Die Laufzeit bleibt nach dem Ausschalten auf dem letzten Wert stehen, deshalb 0, wenn das Gerät aus ist
+        if ($status === self::AUS && ($this->Bekannt()['state/bsh_common_option_elapsedprogramtime'] ?? '') === 'i') {
+            $this->SetzeWert('S_bsh_common_option_elapsedprogramtime', 0);
+        }
+
         if ($l != $lVorher) {
             $this->WriteAttributeString('Latch', json_encode($l));
         }
@@ -583,7 +600,7 @@ class HomeConnectMQTTDevice extends IPSModule
         }
         $n = 0;
         foreach ($this->Bekannt() as $thema => $typ) {
-            $this->MaintainVariable($this->Ident($thema), $this->NameVon($thema), $this->VarTyp($typ), '', 100 + $n++, $auswahl[$thema] ?? $this->Vorgabe($thema));
+            $this->MaintainVariable($this->Ident($thema), $this->NameVon($thema), $this->VarTyp($typ), $this->RohDarstellung($thema, $typ), 100 + $n++, $auswahl[$thema] ?? $this->Vorgabe($thema));
         }
         // Frisch angelegte Rohwert-Variablen gleich füllen
         foreach ($this->Stand() as $thema => $wert) {
@@ -609,6 +626,10 @@ class HomeConnectMQTTDevice extends IPSModule
                 IPS_SetVariableProfileAssociation($name, $wert, $text, '', -1);
             }
         }
+        if (!IPS_VariableProfileExists('HCMQTT.Celsius')) {
+            IPS_CreateVariableProfile('HCMQTT.Celsius', VARIABLETYPE_INTEGER);
+        }
+        IPS_SetVariableProfileText('HCMQTT.Celsius', '', ' °C');
     }
 
     // ------------------------------------------------------------------ Formular

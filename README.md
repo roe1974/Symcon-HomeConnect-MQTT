@@ -59,7 +59,7 @@ Die aufbereiteten Werte werden etwa 2 Sekunden nach einer Meldung neu gerechnet,
 
 Alle anderen Zeilen der Liste sind Werte, wie das Gerät sie meldet. Einige sinnvolle sind vorausgewählt (z. B. Solltemperatur und Küchenwecker beim Backofen, Temperatur und Drehzahl bei der Waschmaschine).
 
-Gewählte Optionen zeigt das Modul lesbar: `60 °C` statt `GC60`, `1400 U/min` statt `RPM1400`. Werte mit „(roh)“ im Namen bleiben so, wie das Gerät sie meldet.
+Zeiten in Sekunden (Laufzeit, Küchenwecker, geplante Dauer) werden als Dauer angezeigt, der Wert der Variable bleibt in Sekunden. Gewählte Optionen zeigt das Modul lesbar: `60 °C` statt `GC60`, `1400 U/min` statt `RPM1400`. Werte mit „(roh)“ im Namen bleiben so, wie das Gerät sie meldet.
 
 Ereignisse (Art „Ereignis“) sind Ein/Aus-Variablen. Manche stehen am Gerät nur wenige Sekunden an, etwa „Küchenwecker abgelaufen“. Damit man sie sieht, bleibt die Variable mindestens 60 Sekunden ein (einstellbar, 0 schaltet das ab).
 
@@ -101,6 +101,7 @@ php tests/check.php /pfad/zu/SymconStubs
 
 | Version | Änderung |
 |---|---|
+| 0.9 (Build 6) | Zeiten wie Laufzeit und Küchenwecker werden als Dauer angezeigt, die Solltemperatur mit °C. Die Laufzeit steht auf 0, wenn das Gerät aus ist. |
 | 0.9 (Build 5) | Restzeit und Ende zeigen vor dem Start die Vorschau aus der geplanten Dauer. „Ende“ ist jetzt eine Uhrzeit als Text statt eines Zeitstempels (die Variable wird neu angelegt). Optionswerte lesbar (`60 °C`, `1400 U/min`). Doppelte Positionen bei neuen Variablen behoben. |
 | 0.9 (Build 4) | Formulare blieben in deutscher Konsole englisch. `locale.json` enthält jetzt auch eine deutsche Tabelle. Die Module heißen jetzt „Home Connect MQTT …“ mit Leerzeichen, wie das Cloud-Modul. |
 | 0.9 (Build 3) | Formulare erschienen auf Servern mit englischer Spracheinstellung englisch. Das Modul übersetzt jetzt nicht mehr selbst: Formulare übersetzt die Konsole, Variablen-, Programm- und Phasennamen sind fest deutsch. |
