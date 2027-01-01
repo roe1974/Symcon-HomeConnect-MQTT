@@ -172,6 +172,23 @@ sende($w, 'homeconnect/LWT', 'offline');
 HCMQTT_Settle($idW);
 pruefe('Bridge weg: nicht verbunden, aus', [$w->Wert('Connected'), $w->Wert('State'), $w->Wert('Finished')], [false, 0, false]);
 pruefe('Rohwert-Variable behält ihren letzten Wert', $w->Wert('S_bsh_common_status_doorstate'), 'Open');
+// Gerät ist aus: eine jetzt angehakte Variable bekommt trotzdem den letzten Wert, das Formular zeigt ihn
+$wahl[] = ['Key' => 'state/laundrycare_washer_option_spinspeed', 'Active' => false];
+IPS_SetProperty($idW, 'Values', json_encode($wahl));
+IPS_ApplyChanges($idW);
+pruefe('abgewählt: Drehzahl-Variable gelöscht', $w->Wert('S_laundrycare_washer_option_spinspeed'), null);
+array_pop($wahl);
+IPS_SetProperty($idW, 'Values', json_encode($wahl));
+IPS_ApplyChanges($idW);
+pruefe('Gerät aus: neu angehakte Variable mit letztem Wert gefüllt', $w->Wert('S_laundrycare_washer_option_spinspeed'), '1400 U/min');
+pruefe('Gerät aus: Status bleibt Aus', [$w->Wert('Connected'), $w->Wert('State'), $w->Wert('Program')], [false, 0, '']);
+$zeilen = array_column(json_decode(IPS_GetConfigurationForm($idW), true)['elements'][2]['values'], 'Value', 'Key');
+pruefe('Gerät aus: Formular zeigt letzten Wert', $zeilen['state/laundrycare_washer_option_temperature'], 'GC60');
+sende($w, 'homeconnect/LWT', 'online');
+sende($w, 'homeconnect/washer/LWT', 'online');
+sende($w, 'homeconnect/washer/state/bsh_common_status_operationstate', 'Ready');
+HCMQTT_Settle($idW);
+pruefe('wieder an: alte Werte zählen nicht für das Programm', [$w->Wert('State'), $w->Wert('Program'), $w->Wert('Remaining')], [1, '', 0]);
 
 // ---------------------------------------------------------------- Konfigurator
 $idK = IPS_CreateInstance('{1BD7A235-E3C1-4408-A2E4-01B627E72C01}');

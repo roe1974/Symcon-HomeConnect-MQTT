@@ -101,6 +101,7 @@ php tests/check.php /pfad/zu/SymconStubs
 
 | Version | Änderung |
 |---|---|
+| 0.9 (Build 8) | Weitere deutsche Namen (Pumpenfehler, Türfehler, Gerätedaten …). „Maschinenpflege fällig“ und „Trommelreinigung fällig“ sind vorausgewählt. Eine neu angehakte Variable wird auch dann gefüllt, wenn das Gerät gerade aus ist; das Formular zeigt dann die letzten Werte. |
 | 0.9 (Build 7) | Deutsche Programmnamen für Waschmaschine, Trockner, Geschirrspüler und Backofen (Siemens), je Geräteart getrennt. |
 | 0.9 (Build 6) | Zeiten wie Laufzeit und Küchenwecker werden als Dauer angezeigt, die Solltemperatur mit °C. Die Laufzeit steht auf 0, wenn das Gerät aus ist. |
 | 0.9 (Build 5) | Restzeit und Ende zeigen vor dem Start die Vorschau aus der geplanten Dauer. „Ende“ ist jetzt eine Uhrzeit als Text statt eines Zeitstempels (die Variable wird neu angelegt). Optionswerte lesbar (`60 °C`, `1400 U/min`). Doppelte Positionen bei neuen Variablen behoben. |

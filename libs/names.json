@@ -53,7 +53,38 @@
         "event/cooking_oven_event_cavity_001_alarmclockelapsed": "Küchenwecker abgelaufen",
         "event/cooking_oven_event_cavity_001_regularpreheatfinished": "Vorheizen fertig",
         "event/cooking_oven_event_cavity_001_fastpreheatfinished": "Schnellaufheizen fertig",
-        "event/cooking_oven_event_cavity_001_programfinished": "Programm fertig (roh)"
+        "event/cooking_oven_event_cavity_001_programfinished": "Programm fertig (roh)",
+        "event/laundrycare_washer_event_pumperror": "Pumpenfehler",
+        "event/laundrycare_common_event_doornotlockable": "Tür lässt sich nicht verriegeln",
+        "event/laundrycare_common_event_doornotunlockable": "Tür lässt sich nicht entriegeln",
+        "event/laundrycare_common_event_dooropen": "Tür offen (Ereignis)",
+        "event/laundrycare_common_event_fatalerroroccured": "Schwerer Fehler",
+        "event/bsh_common_event_customerservicerequest": "Kundendienst nötig",
+        "event/dishcare_dishwasher_event_drainingnotpossible": "Abpumpen nicht möglich",
+        "event/dishcare_dishwasher_event_drainpumpblocked": "Abwasserpumpe blockiert",
+        "event/dishcare_dishwasher_event_internalerror": "Interner Fehler",
+        "event/dishcare_dishwasher_event_lowvoltage": "Unterspannung",
+        "event/dishcare_dishwasher_event_waterheatercalcified": "Heizung verkalkt",
+        "state/bsh_common_option_remainingprogramtimeisestimated": "Restzeit ist geschätzt",
+        "state/bsh_common_setting_allowbackendconnection": "Cloud-Verbindung erlaubt",
+        "state/laundrycare_common_setting_endsignalvolume": "Lautstärke Endsignal",
+        "state/laundrycare_common_setting_keysignalvolume": "Lautstärke Tastenton",
+        "state/laundrycare_washer_option_stains": "Flecken",
+        "state/laundrycare_washer_option_waterplus": "Wasser plus",
+        "state/laundrycare_washer_setting_enabledrumcleanreminder": "Erinnerung Trommelreinigung",
+        "state/brand": "Marke",
+        "state/devicetype": "Geräteart",
+        "state/enumber": "Modellnummer (E-Nr.)",
+        "state/fdstring": "Fertigungsdatum (FD)",
+        "state/hwversion": "Hardware-Version",
+        "state/swversion": "Software-Version",
+        "state/haversion": "Home-Connect-Version",
+        "state/vib": "Modell",
+        "state/mac": "MAC-Adresse",
+        "state/serialnumber": "Seriennummer",
+        "state/deviceid": "Geräte-ID",
+        "state/customerindex": "Kundenindex (KI)",
+        "state/deviceinfo": "Geräteinfo"
     },
     "programs": {
         "Waschmaschine": {
@@ -140,6 +171,12 @@
         "On": "Ein",
         "CupboardDry": "Schranktrocken",
         "IronDry": "Bügeltrocken",
-        "RPMOff": "ohne Schleudern"
+        "RPMOff": "ohne Schleudern",
+        "Loud": "Laut",
+        "Medium": "Mittel",
+        "Low": "Leise",
+        "Plus1": "+1",
+        "Plus2": "+2",
+        "Plus3": "+3"
     }
 }

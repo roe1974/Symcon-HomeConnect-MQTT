@@ -48,7 +48,7 @@ class HomeConnectMQTTDevice extends IPSModule
     private const OFT = '/(currenttemperature|elapsedprogramtime|alarmclock|appliancedatetime|appliancetime|wifisignalstrength)$/';
 
     // Diese Rohwerte sind vorausgewählt, sobald sie das erste Mal ankommen
-    private const VORAUSWAHL = '/^(state\/(cooking_oven_option_setpointtemperature|cooking_oven_setting_cavity_\d+_alarmclock|bsh_common_option_elapsedprogramtime|laundrycare_washer_option_temperature|laundrycare_washer_option_spinspeed|laundrycare_dryer_option_dryingtarget)|event\/(cooking_oven_event_cavity_\d+_(alarmclockelapsed|regularpreheatfinished|fastpreheatfinished)|dishcare_dishwasher_event_(saltnearlyempty|rinseaidnearlyempty)|laundrycare_dryer_event_(condensatecontainerfull|lintfilterfull)))$/';
+    private const VORAUSWAHL = '/^(state\/(cooking_oven_option_setpointtemperature|cooking_oven_setting_cavity_\d+_alarmclock|bsh_common_option_elapsedprogramtime|laundrycare_washer_option_temperature|laundrycare_washer_option_spinspeed|laundrycare_dryer_option_dryingtarget)|event\/(cooking_oven_event_cavity_\d+_(alarmclockelapsed|regularpreheatfinished|fastpreheatfinished)|dishcare_dishwasher_event_(saltnearlyempty|rinseaidnearlyempty|machinecarereminder)|laundrycare_washer_event_drumcleanreminder|laundrycare_dryer_event_(condensatecontainerfull|lintfilterfull)))$/';
 
     public function Create()
     {
@@ -159,11 +159,15 @@ class HomeConnectMQTTDevice extends IPSModule
             $this->SendDebug($thema, $wert, 0);
 
             if (($thema === 'LWT' || $thema === '#bridge') && $wert !== 'online') {
-                // Gerät aus oder Bridge weg: alle bisherigen Werte sind ab jetzt alt. Sobald das Gerät wieder da ist,
-                // schickt hcpy alles neu.
+                // Gerät aus oder Bridge weg: alle bisherigen Werte sind ab jetzt alt und zählen für Status und Co. nicht
+                // mehr. Sobald das Gerät wieder da ist, schickt hcpy alles neu. Die alten Werte bleiben unter „#alt“
+                // liegen, damit das Formular sie zeigen und eine neu angehakte Variable gefüllt werden kann.
+                $alte = array_diff_key($s, ['LWT' => 1, '#bridge' => 1, '#alt' => 1]) + (is_array($s['#alt'] ?? null) ? $s['#alt'] : []);
                 $s = array_intersect_key($s, ['LWT' => 1, '#bridge' => 1]);
+                $s['#alt'] = $alte;
             }
             $s[$thema] = $wert;
+            unset($s['#alt'][$thema]);
             $this->StandSichern($s, !preg_match(self::OFT, $thema));
 
             if ($thema !== 'LWT' && $thema !== '#bridge') {
@@ -405,7 +409,7 @@ class HomeConnectMQTTDevice extends IPSModule
         $jetzt = $this->Jetzt();
 
         $verbunden = ($s['#bridge'] ?? 'online') === 'online'
-            && (($s['LWT'] ?? '') === 'online' || (!isset($s['LWT']) && count(array_diff_key($s, ['#bridge' => 1])) > 0));
+            && (($s['LWT'] ?? '') === 'online' || (!isset($s['LWT']) && count(array_diff_key($s, ['#bridge' => 1, '#alt' => 1])) > 0));
         $fertig = $verbunden && !empty($l['fin']);
         $zustand = $s[self::K_ZUSTAND] ?? '';
         $einaus = $s[self::K_EINAUS] ?? '';
@@ -603,7 +607,8 @@ class HomeConnectMQTTDevice extends IPSModule
             $this->MaintainVariable($this->Ident($thema), $this->NameVon($thema), $this->VarTyp($typ), $this->RohDarstellung($thema, $typ), 100 + $n++, $auswahl[$thema] ?? $this->Vorgabe($thema));
         }
         // Frisch angelegte Rohwert-Variablen gleich füllen
-        foreach ($this->Stand() as $thema => $wert) {
+        $s = $this->Stand();
+        foreach (array_diff_key($s, ['#alt' => 1]) + (is_array($s['#alt'] ?? null) ? $s['#alt'] : []) as $thema => $wert) {
             if ($thema !== 'LWT' && $thema !== '#bridge' && strncmp($thema, 'event/', 6) !== 0) {
                 $this->RohSchreiben($thema, $wert);
             } elseif (strncmp($thema, 'event/', 6) === 0 && $wert !== 'Off' && @$this->GetIDForIdent($this->Ident($thema))) {
@@ -653,7 +658,7 @@ class HomeConnectMQTTDevice extends IPSModule
             $zeilen[] = [
                 'Active' => $auswahl[$thema] ?? $this->Vorgabe($thema),
                 'Name'   => $this->NameVon($thema),
-                'Value'  => (string) ($s[$thema] ?? ''),
+                'Value'  => (string) ($s[$thema] ?? $s['#alt'][$thema] ?? ''),
                 'Kind'   => $ereignis ? 'Ereignis' : 'Rohwert',
                 'Key'    => $thema,
             ];
@@ -714,7 +719,7 @@ class HomeConnectMQTTDevice extends IPSModule
             '',
         ];
         foreach ($this->Bekannt() as $thema => $typ) {
-            $wert = (string) ($s[$thema] ?? '');
+            $wert = (string) ($s[$thema] ?? $s['#alt'][$thema] ?? '');
             if (preg_match('/(mac|serial|deviceid|deviceinfo|ssid|ipv4|ipv6|address|hostname|shipsn|fdstring|vib|customerindex|e_nr|enumber)/i', $thema)) {
                 $wert = '(entfernt)';
             }
