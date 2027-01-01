@@ -1,14 +1,14 @@
 services:
   hcpy:
     build: .
-    image: hcpy-lokal
+    image: hcpy-bridge:55fd8ca
     container_name: hcpy
     network_mode: host
     restart: unless-stopped
     environment:
       TZ: Europe/Vienna
     volumes:
-      - ./config:/app/config:ro
+      - ${HCPY_CONFIG:-./config}:/app/config:ro
     logging:
       driver: json-file
       options:
