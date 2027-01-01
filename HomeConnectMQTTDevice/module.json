@@ -3,7 +3,7 @@
     "name": "HomeConnect MQTT Device",
     "type": 3,
     "vendor": "Home Connect",
-    "aliases": ["HomeConnect MQTT Gerät", "HomeConnect MQTT Device", "hcpy"],
+    "aliases": ["HomeConnect MQTT Gerät"],
     "url": "https://github.com/roe1974/Symcon-HomeConnect-MQTT",
     "parentRequirements": ["{043EA491-0325-4ADD-8FC2-A30C8EEB4D3F}"],
     "childRequirements": [],

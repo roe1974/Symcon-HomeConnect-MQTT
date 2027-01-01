@@ -24,7 +24,7 @@ Getestet mit vier Siemens-Geräten: Waschmaschine, Trockner, Geschirrspüler und
 
 1. In Symcon die Instanz „Modules“ öffnen (unter „Kern Instanzen“), auf das Plus klicken und diese Adresse eintragen:
    `https://github.com/roe1974/Symcon-HomeConnect-MQTT`
-2. Instanz hinzufügen: **HomeConnect MQTT Configurator**. Er hängt sich an den MQTT-Server.
+2. Instanz hinzufügen: **HomeConnect MQTT Konfigurator**. Er hängt sich an den MQTT-Server.
 3. Im Konfigurator erscheinen die Geräte, die hcpy meldet. Gerät auswählen und „Erstellen“.
 4. Den hcpy-Container einmal neu starten (`docker restart hcpy`). hcpy schickt sonst nur Änderungen, nach dem Neustart kommen alle Werte einmal komplett.
 
@@ -99,6 +99,7 @@ php tests/check.php /pfad/zu/SymconStubs
 
 | Version | Änderung |
 |---|---|
+| 0.9 (Build 2) | In „Instanz hinzufügen“ heißen die Module „HomeConnect MQTT Konfigurator“ und „HomeConnect MQTT Gerät“; doppelte Einträge entfernt. |
 | 0.9 (Build 1) | Erste Testversion: Konfigurator und Gerät, nur lesen. Docker-Anleitung nach `docs/docker` verschoben und um das Kapitel „Gerät antwortet nur dem Router“ und die Fehlersuche erweitert. |
 
 ## Lizenz
