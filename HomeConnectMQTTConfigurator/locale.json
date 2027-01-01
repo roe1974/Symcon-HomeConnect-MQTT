@@ -1,0 +1,26 @@
+{
+    "translations": {
+        "en": {
+            "MQTT-Präfix von hcpy": "MQTT prefix of hcpy",
+            "Gefundene Geräte": "Devices found",
+            "Gerätename in hcpy": "Device name in hcpy",
+            "Name": "Name",
+            "Geräteart": "Appliance type",
+            "Fehlt ein Gerät? hcpy schickt nur Änderungen. Gerät einschalten oder den hcpy-Container neu starten, dann dieses Fenster neu öffnen.": "Device missing? hcpy only sends changes. Switch the appliance on or restart the hcpy container, then reopen this window.",
+            "Liste leeren": "Clear list",
+            "Die Liste der gefundenen Geräte wird geleert. Instanzen bleiben erhalten. Fortfahren?": "The list of devices found will be cleared. Instances are kept. Continue?",
+            "noch unbekannt": "not known yet",
+            "hat sich noch nicht gemeldet": "has not reported yet",
+            "Waschtrockner": "Washer dryer",
+            "Waschmaschine": "Washing machine",
+            "Trockner": "Dryer",
+            "Geschirrspüler": "Dishwasher",
+            "Backofen": "Oven",
+            "Kochfeld": "Hob",
+            "Dunstabzug": "Hood",
+            "Kühlgerät": "Refrigerator",
+            "Kaffeevollautomat": "Coffee machine",
+            "Saugroboter": "Cleaning robot"
+        }
+    }
+}

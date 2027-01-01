@@ -1,6 +1,8 @@
 """Erzeugt config/config.ini und config/devices-lokal.json für hcpy.
 
 Benötigt config/devices.json (von hc-login.py) und nur die Python-Standardbibliothek.
+Liegt der Datenordner woanders, vorher HCPY_CONFIG setzen (wie in der .env):
+    HCPY_CONFIG=/pfad/zum/config python3 einrichten.py
 """
 import getpass
 import ipaddress
@@ -9,7 +11,8 @@ import os
 import socket
 import struct
 
-ORIGINAL, GERAETE, INI = "config/devices.json", "config/devices-lokal.json", "config/config.ini"
+ORDNER = os.environ.get("HCPY_CONFIG") or "config"
+ORIGINAL, GERAETE, INI = (os.path.join(ORDNER, n) for n in ("devices.json", "devices-lokal.json", "config.ini"))
 
 
 def schreiben(pfad, inhalt):
@@ -88,7 +91,8 @@ for g in alle:
 if not liste:
     raise SystemExit("Kein Gerät eingetragen, nichts geschrieben")
 
-z = {"devices_file": "./" + GERAETE, "mqtt_host": host, "mqtt_port": port,
+z = {"devices_file": "./config/devices-lokal.json",     # Pfad im Container
+     "mqtt_host": host, "mqtt_port": port,
      "mqtt_prefix": "homeconnect/", "mqtt_clientname": "hcpy"}
 if user:
     z.update(mqtt_username=user, mqtt_password=pw)
